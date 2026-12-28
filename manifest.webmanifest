@@ -1,0 +1,28 @@
+{
+  "name": "Fourth & Forever",
+  "short_name": "4th & Forever",
+  "description": "One football career, from signing day to the Hall of Fame vote.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#161c27",
+  "theme_color": "#161c27",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

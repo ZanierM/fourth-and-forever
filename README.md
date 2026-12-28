@@ -8,6 +8,12 @@ Pick one of six positions, choose a college, sit through draft night, then play 
 
 Every team, college, coach and trophy is made up. It isn't connected to any real league.
 
+## Playing without a connection
+
+Do this once, while you're online: open the game in your phone's browser, add it to your Home Screen, and open it from there. When the title screen says there's a copy on this device, it's ready for airplane mode.
+
+On an iPhone, the Home Screen version keeps its own save, so start your career there. A career you've started in Safari won't carry over.
+
 ## Changing it
 
 `index.html` is the whole game in one file. It's built from `src`, so make changes there and then run:
@@ -21,6 +27,7 @@ Every team, college, coach and trophy is made up. It isn't connected to any real
 | `src/cards.js` | The story cards and endings |
 | `src/art.js` | Everything drawn: the stadium, helmets, shirts and field |
 | `src/ui.js`, `src/style.css` | The screens |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | What lets it go on a Home Screen and open without a connection |
 
 Two checks, both with plain Node and nothing to install:
 

@@ -8,6 +8,11 @@
 <meta property="og:title" content="Fourth &amp; Forever">
 <meta property="og:description" content="One football career, from signing day to the Hall of Fame vote. Free, in your browser.">
 <meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="4th &amp; Forever">
 <meta name="theme-color" content="#161c27">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'%3E%3Cpath d='M7 32C5.500 14.500 19 3 35 3c15.500 0 25 10.500 25 23.500V31l-13.500 1c-3 .2-4.200 2-3.600 4.600l1.700 7.200c.8 3.500-1.200 5.700-4.600 5.700H18C10 49.500 7.700 41 7 32z' fill='%23c1272d'/%3E%3Cpath d='M45 35.500l16.500 1.200c.5 5-.6 9.300-3.500 13.300H46M61.500 43H45.500' fill='none' stroke='%2315181c' stroke-width='3.500'/%3E%3C/svg%3E">
 <style>
@@ -2484,7 +2489,7 @@ function startScreen() {
   </form>
   ${past.length ? `<section class="past"><h2>Past careers</h2><ul>${past.slice(0, 6).map(c => `<li><span><b>${esc(c.name)}</b><small>${POS[c.pos].name}, ${plural(c.yrs, 'season')}${c.rings ? `, ${plural(c.rings, 'title')}` : ''}</small></span><span>${c.in ? 'Hall of Fame' : plural(Math.round(c.leg), 'yard')}</span></li>`).join('')}</ul></section>` : ''}
   <details class="row"><summary><span>New to football?</span></summary><div class="in"><dl class="words">${WORDS.map(w => `<div><dt>${w[0]}</dt><dd>${w[1]}</dd></div>`).join('')}</dl></div></details>
-  <p class="fine">Every team, college, coach and trophy is made up. It isn’t connected to any real league.</p>${shareTag}
+  <p class="fine">Every team, college, coach and trophy is made up. It isn’t connected to any real league.</p><p class="fine" id="offline"${offline ? '' : ' hidden'}>There’s a copy on this device, so it works without a connection.</p>${shareTag}
   </div><div class="go"><div class="wrap"><button class="btn${live && !done ? ' quiet' : ''}" type="submit" form="new" id="begin">${live && !done ? 'Start a new career' : 'Start your career'}</button></div></div></main></div>`;
 }
 const WORDS = [['Practice squad', 'You train all week with the team and watch the game in a tracksuit.'], ['Guaranteed money', 'What you keep if they cut you. The rest of a contract is a nice idea.'],
@@ -2814,6 +2819,10 @@ app.addEventListener('change', e => {
 });
 let rw = document.documentElement.clientWidth;
 addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w === rw) return; rw = w; const s = qs('.strip'); if (s && G) { const d = document.createElement('div'); d.innerHTML = strip(); s.innerHTML = d.firstElementChild.innerHTML; } });
+
+/* on the web, keep a copy on the device so that the game opens without a connection (sw.js). Pages on claude.ai can't */
+let offline = false;
+if (!window.claude && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { offline = true; const l = qs('#offline'); if (l) l.hidden = false; }).catch(() => { /* it still plays online */ });
 
 /* a new version of the page can arrive mid-career: hand the save across */
 const hot = window.claude && window.claude.hot;
