@@ -4,9 +4,11 @@ One football career, from signing day to the Hall of Fame vote. It runs in the b
 
 **Play it:** https://zanierm.github.io/fourth-and-forever/
 
-Pick one of six positions, choose a college, sit through draft night, then play season by season: contracts, injuries, the franchise tag, getting cut, and a title game where you call the last play. There are 111 story cards, so careers come out differently.
+Pick one of six positions, choose a college, sit through draft night, then play season by season: contracts, injuries, the franchise tag, getting cut, and a title game where you call the last play. There are 110 story cards, so careers come out differently.
 
-Every team, college, coach and trophy is made up. It isn't connected to any real league.
+The teams and colleges are real, as they stood for 2026: all 32 in the NFL and 135 colleges. The players, coaches, bowls and trophies are made up. None of it is connected to, or approved by, any league, club or school.
+
+The badges are plain helmets and pennants in each team's colours, not the teams' logos. If you've got logo files of your own, you can add them under "Team logos" on the title screen. They're matched by file name and kept on your device, not in here.
 
 ## Playing without a connection
 
@@ -26,7 +28,7 @@ On an iPhone, the Home Screen version keeps its own save, so start your career t
 | `src/engine.js` | The rules: ratings, seasons, the draft, contracts, the Hall of Fame |
 | `src/cards.js` | The story cards and endings |
 | `src/art.js` | Everything drawn: the stadium, helmets, shirts and field |
-| `src/ui.js`, `src/style.css` | The screens |
+| `src/ui.js`, `src/style.css` | The screens, and the logo loader |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | What lets it go on a Home Screen and open without a connection |
 
 Two checks, both with plain Node and nothing to install:

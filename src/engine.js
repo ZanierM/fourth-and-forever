@@ -41,7 +41,7 @@ const lastSeason = () => G.hist[G.hist.length - 1];
 /* ---------- a new career ---------- */
 function newGame(o) {
   G = {
-    v: 1, r: (o.seed == null ? Math.floor(Math.random() * 2147483647) : o.seed) | 0,
+    v: 2, r: (o.seed == null ? Math.floor(Math.random() * 2147483647) : o.seed) | 0,
     step: 'offer', yr: 2027, lvl: 'C',
     p: { name: o.name, num: o.num, pos: o.pos, age: 18, at: {}, cap: {}, stars: 3 },
     coach: 50, room: 50, fam: 62, mil: 3, fame: 900, bank: .004, fund: 0,
@@ -325,7 +325,7 @@ function udfaCard() {
   const opts = three.map(t => {
     const con = { type: 'udfa', yrs: 3, left: 3, aav: 1, gtd: .02, paid: 0 };
     const d = ovr() - G.L.d[t], thin = d > -6 ? 'thin at your position' : d > -12 ? 'a couple of people ahead of you' : 'stacked at your position';
-    return { t: `Join ${full(t)}`, sub: `Three years, nothing guaranteed, ${thin}`, a: 'join', team: t, con, badge: ['team', t] };
+    return { t: `Join the ${full(t)}`, sub: `Three years, nothing guaranteed, ${thin}`, a: 'join', team: t, con, badge: ['team', t] };
   });
   return { k: 'move', cat: 'After the draft', title: 'Nobody called. Then three people did', text: 'Two hundred and fifty-seven names, none of them yours. But rosters need bodies, and the phone\u2019s been going since the stage came down.', opts, pick: null };
 }
@@ -487,8 +487,8 @@ function deadline() {
   const S = G.S, good = TEAMS.map(t => t.id).filter(t => t !== G.team && S.w[t] >= 6).sort((a, b) => S.w[b] - S.w[a]).slice(0, 6);
   if (!good.length) return null;
   const t = pickOf(good);
-  return { k: 'deadline', cat: 'Trade deadline', title: 'It\u2019s 3.40 and the deadline\u2019s at four', text: `Your agent says ${full(t)} have rung. They\u2019re ${S.w[t]}\u2013${S.l[t]}. You\u2019re ${S.w[G.team]}\u2013${S.l[G.team]}. ${line('deadline')}`, team: t, pick: null, opts: [
-    { t: `Go to ${TEAMS[t].city}`, sub: 'New team, new coach, same season', a: 'go', badge: ['team', t] },
+  return { k: 'deadline', cat: 'Trade deadline', title: 'It\u2019s 3.40 and the deadline\u2019s at four', text: `Your agent says the ${full(t)} have rung. They\u2019re ${S.w[t]}\u2013${S.l[t]}. You\u2019re ${S.w[G.team]}\u2013${S.l[G.team]}. ${line('deadline')}`, team: t, pick: null, opts: [
+    { t: `Go to the ${TEAMS[t].name}`, sub: 'New team, new coach, same season', a: 'go', badge: ['team', t] },
     { t: 'Ask to stay', a: 'stay', fx: { coach: 7, room: 6, fame: 1.05 }, r: 'You stayed on a bad team on purpose. The equipment manager has given you the good towels.' },
     { t: 'Leave it to them', a: 'toss', sub: 'They decide, you find out', p: .5, r: 'Four o\u2019clock came and went. Nobody told you. You found out from the bus driver.' }] };
 }
@@ -636,7 +636,7 @@ function offerOpt(t, con, verb) {
   const r = proRole(t, con), L = G.L, rec = G.fl.rec ? G.fl.rec[t] : null, tags = [];
   if (rec) tags.push(`${rec} last season`);
   tags.push(roleWords(r)); if (TEAMS[t].tax === 0) tags.push('no state tax');
-  return { t: `${verb} ${full(t)}`, sub: conText(con), sub2: tags.join(', ').replace(/^./, c => c.toUpperCase()), a: 'sign', team: t, con, badge: ['team', t] };
+  return { t: `${verb} the ${full(t)}`, sub: conText(con), sub2: tags.join(', ').replace(/^./, c => c.toUpperCase()), a: 'sign', team: t, con, badge: ['team', t] };
 }
 function freeAgency(title, text, stay) {
   const o = ovr(), age = G.p.age, D = P(), L = G.L, opts = [];
@@ -653,7 +653,7 @@ function freeAgency(title, text, stay) {
   if (n >= 2) take(shuffle(others.filter(t => L.s[t] > 54 && need(t) > -7)).slice(0, 4), .86, .5);
   if (n >= 3) take(shuffle(others.filter(t => need(t) > 0)).slice(0, 6), .98, .52);
   if (o < 71 && G.proY < 4 && age < 27 && o >= 50) {
-    const ps = { type: 'ps', yrs: 1, left: 1, aav: PSPAY, gtd: 0, paid: 0 }, line = t => ({ t: (t === cur ? 'Another year with ' : 'Join ') + full(t), sub: conText(ps), sub2: 'Practise all week, watch on Sunday', a: 'sign', team: t, con: { ...ps }, badge: ['team', t] });
+    const ps = { type: 'ps', yrs: 1, left: 1, aav: PSPAY, gtd: 0, paid: 0 }, line = t => ({ t: (t === cur ? 'Another year with the ' : 'Join the ') + full(t), sub: conText(ps), sub2: 'Practise all week, watch on Sunday', a: 'sign', team: t, con: { ...ps }, badge: ['team', t] });
     if (stay && !opts.some(x => x.team === cur)) opts.push(line(cur));
     if (opts.length < 3) { const t = shuffle(others.filter(t => !used.includes(t))).sort((a, b) => L.d[a] - L.d[b])[0]; opts.push(line(t)); }
   }
@@ -736,7 +736,7 @@ function rehabCard(n) {
 function askTrade() {
   if (G.fl.askYr === G.yr) return; G.fl.askYr = G.yr;
   if (!chance(clamp(.3 + (ovr() - 72) * .03, .15, .8))) { G.coach = clamp(G.coach - 8, 0, 100); G.room = clamp(G.room - 4, 0, 100); return 'They said no. They said it in the newspaper, too.'; }
-  const o = ovr(), used = [G.team], opts = [{ t: `Stay with ${full(G.team)}`, sub: 'Forget you asked', a: 'stay', badge: ['team', G.team] }];
+  const o = ovr(), used = [G.team], opts = [{ t: `Stay with the ${full(G.team)}`, sub: 'Forget you asked', a: 'stay', badge: ['team', G.team] }];
   for (const t of shuffle(TEAMS.map(t => t.id).filter(t => t !== G.team && o - G.L.d[t] > -5)).sort((a, b) => G.L.s[b] - G.L.s[a]).filter((_, i) => i % 4 === 0).slice(0, 3)) {
     const con = { ...G.con }; opts.push({ ...offerOpt(t, con, 'Go to'), sub: `Same contract, ${con.left} year${con.left > 1 ? 's' : ''} left at ${money(con.aav)}` });
   }
@@ -810,13 +810,13 @@ function resolve(card) {
     case 'quiet':
       if (o.a === 'retire') { f.quit = 'quiet'; break; }
       f.waits = (f.waits || 0) + 1;
-      if (chance(o.p)) { const t = pickOf(TEAMS.filter(t => t.id !== G.team)).id; sign(t, { type: 'min', yrs: 1, left: 1, aav: minPay() * .5, gtd: 0 }); G.miss = 9; log(`${full(t)} rang in October. They were short of bodies and you had one.`); }
+      if (chance(o.p)) { const t = pickOf(TEAMS.filter(t => t.id !== G.team)).id; sign(t, { type: 'min', yrs: 1, left: 1, aav: minPay() * .5, gtd: 0 }); G.miss = 9; log(`The ${full(t)} rang in October. They were short of bodies and you had one.`); }
       else { f.quit = 'quiet'; } break;
     case 'tag': {
       const tagCon = { type: 'tag', yrs: 1, left: 1, aav: card.aav, gtd: card.aav, paid: 0 }; f.tags = (f.tags || 0) + 1;
       if (o.a === 'sign') { G.con = tagCon; G.coach = clamp(G.coach + 4, 0, 100); log('You signed it. One year, enormous money, and the same conversation again next March.'); }
       if (o.a === 'hold') { if (chance(o.p)) { G.con = deal(G.team, 1.12, .62); G.coach = clamp(G.coach - 3, 0, 100); log(`They blinked in August. ${conText(G.con)}.`); } else { G.con = tagCon; G.miss += 2; G.coach = clamp(G.coach - 9, 0, 100); log('Nobody blinked. You signed the tag on a Wednesday and missed two games getting fit.'); } }
-      if (o.a === 'trade') { if (chance(o.p)) { const t = pickOf(TEAMS.map(t => t.id).filter(t => t !== G.team && ovr() - G.L.d[t] > 0)) ?? G.team; const con = deal(t, 1.06, .58); if (t !== G.team) arrive(t); G.con = con; log(`${full(t)} gave up two first-round picks for you. ${conText(con)}.`); } else { G.con = tagCon; G.room = clamp(G.room - 6, 0, 100); log('They said no and printed your name on the season ticket.'); } }
+      if (o.a === 'trade') { if (chance(o.p)) { const t = pickOf(TEAMS.map(t => t.id).filter(t => t !== G.team && ovr() - G.L.d[t] > 0)) ?? G.team; const con = deal(t, 1.06, .58); if (t !== G.team) arrive(t); G.con = con; log(`The ${full(t)} gave up two first-round picks for you. ${conText(con)}.`); } else { G.con = tagCon; G.room = clamp(G.room - 6, 0, 100); log('They said no and printed your name on the season ticket.'); } }
       break;
     }
     case 'extend':
@@ -852,7 +852,7 @@ function resolve(card) {
     case 'deadline': {
       const go = o.a === 'go' || (o.a === 'toss' && chance(.5));
       if (o.a === 'stay') { fx(o.fx); log(o.r); break; }
-      if (go) { const c = G.con, t = card.team; arrive(t); G.con = c; G.fl.traded = 1; G.role = 'Starter'; G.S.form2 += 1; G.S.note.push(`Traded to ${full(t)} at the deadline.`); log(`You learned the playbook on the plane. The man in the next seat now knows it too.`); }
+      if (go) { const c = G.con, t = card.team; arrive(t); G.con = c; G.fl.traded = 1; G.role = 'Starter'; G.S.form2 += 1; G.S.note.push(`Traded to the ${full(t)} at the deadline.`); log(`You learned the playbook on the plane. The man in the next seat now knows it too.`); }
       else log('Four o\u2019clock came and went. You found out you were staying from the bus driver.');
       break;
     }
@@ -945,7 +945,7 @@ function draw(ph, n) {
 function say(s) {
   if (!s) return '';
   const f = G.fl, T = G.team != null ? TEAMS[G.team] : null, C = G.col ? COLLEGES[G.col.id] : null, kid = f.kids ? G.nm.kids[f.kids - 1] : G.nm.kids[0];
-  const w = { pn: G.nm.partner, job: G.nm.job, kid, nkid: G.nm.kids[f.kids || 0] || 'Pat', dog: G.nm.dog, city: T ? T.city : C ? C.name : '', team: T ? T.name : C ? C.nick : '', coach: G.L && T ? G.L.co[G.team] : G.nm.coach, mate: G.nm.mate, heir: G.nm.heir, masc: C ? C.masc : '', num: G.p.num, qb: G.p.pos === 'QB' ? 'punter' : 'quarterback', last: G.p.name.trim().split(/\s+/).pop(), first: G.p.name.trim().split(/\s+/)[0] };
+  const w = { pn: G.nm.partner, job: G.nm.job, kid, nkid: G.nm.kids[f.kids || 0] || 'Pat', dog: G.nm.dog, city: T ? T.at : C ? C.name : '', team: T ? T.name : C ? C.nick : '', coach: G.L && T ? G.L.co[G.team] : G.nm.coach, mate: G.nm.mate, heir: G.nm.heir, masc: C ? C.masc : '', num: G.p.num, qb: G.p.pos === 'QB' ? 'punter' : 'quarterback', last: G.p.name.trim().split(/\s+/).pop(), first: G.p.name.trim().split(/\s+/)[0] };
   return s.replace(/\{(\w+)\}/g, (m, k) => w[k] ?? m);
 }
 /* what the player is told before choosing */
@@ -976,4 +976,15 @@ function view(card) {
   if (card.k === 'ev') { const E = CARD[card.id]; return { cat: E.cat, title: say(E.t), text: say(typeof E.x === 'function' ? E.x() : E.x), opts: E.o.map(o => ({ t: say(o.t), sub: '', chips: chipsOf(o) })) }; }
   if (card.k === 'final') { const F = FINALS[G.p.pos][card.i]; return { cat: TITLE, title: F.t, text: F.x, scene: F, opts: F.o.map(o => { const a = P().at.find(x => x[0] === o.k); return { t: o.t, sub: `${a[1]} ${Math.round(G.p.at[o.k])}`, chips: [] }; }) }; }
   return { cat: card.cat, title: card.title, text: card.text, opts: card.opts.map(o => ({ t: o.t, sub: o.sub || '', sub2: o.sub2 || '', badge: o.badge, chips: chipsOf(o) })) };
+}
+
+/* a career saved before the teams were real. They're in the same places in the lists, so only the words that were already written down need changing */
+function renamed(s) {
+  const to = {};
+  OLD.colleges.split('|').forEach((c, i) => { to[c] = COLLEGES[i].name; });
+  OLD.teams.split('|').forEach((x, i) => { const [c, n] = x.split('/'); to[c] = TEAMS[i].city; to[`${c} ${n}`] = full(i); });
+  const re = new RegExp(Object.keys(to).sort((a, b) => b.length - a.length).join('|'), 'g');
+  const fix = x => { if (typeof x === 'string') return x.replace(re, m => to[m]).replace('playing in New York', 'playing in London'); if (x && typeof x === 'object') for (const k in x) x[k] = fix(x[k]); return x; };
+  fix(s.cards); fix(s.news); for (const h of s.hist || []) fix(h.note); if (s.S) fix(s.S.note);
+  s.v = 2; return s;
 }

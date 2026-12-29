@@ -140,3 +140,8 @@ table{width:100%;border-collapse:collapse;font-size:14.500px;line-height:1.3}th{
 @media (min-width:940px){.over{grid-template-columns:400px minmax(0,1fr);gap:64px}.acts{max-width:380px}}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.paper{display:none}}
+
+/* ---------- your own logos ---------- */
+.start .row summary:has(b)::after{margin-left:2px}.start .row+.row{margin-top:0;border-top:0}
+[data-row=logos] p+p{margin-top:8px}.pickfile{position:relative;margin:12px 0 4px;overflow:hidden;cursor:pointer}.pickfile input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}.pickfile:has(:focus-visible){outline:3px solid #2f7bff;outline-offset:2px}.added{margin-top:12px;font-weight:600}
+.lost{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;margin-top:14px}.lost img{grid-row:span 2;border-radius:10px;background:#fff}.lost span{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lost select{width:100%;height:44px;border:0;border-radius:12px;background:var(--soft);color:inherit;font:inherit;padding:0 10px}

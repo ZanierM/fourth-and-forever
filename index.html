@@ -163,6 +163,11 @@ table{width:100%;border-collapse:collapse;font-size:14.500px;line-height:1.3}th{
 @media (min-width:940px){.over{grid-template-columns:400px minmax(0,1fr);gap:64px}.acts{max-width:380px}}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.paper{display:none}}
+
+/* ---------- your own logos ---------- */
+.start .row summary:has(b)::after{margin-left:2px}.start .row+.row{margin-top:0;border-top:0}
+[data-row=logos] p+p{margin-top:8px}.pickfile{position:relative;margin:12px 0 4px;overflow:hidden;cursor:pointer}.pickfile input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}.pickfile:has(:focus-visible){outline:3px solid #2f7bff;outline-offset:2px}.added{margin-top:12px;font-weight:600}
+.lost{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;margin-top:14px}.lost img{grid-row:span 2;border-radius:10px;background:#fff}.lost span{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lost select{width:100%;height:44px;border:0;border-radius:12px;background:var(--soft);color:inherit;font:inherit;padding:0 10px}
 </style>
 </head>
 <body>
@@ -171,89 +176,211 @@ table{width:100%;border-collapse:collapse;font-size:14.500px;line-height:1.3}th{
 {
 /* ============================================================
    DATA: teams, colleges, positions, money, names
-   Every team, college, coach and trophy here is invented.
+   The teams and colleges are real, as they stood for 2026. The players, coaches, bowls and trophies are invented.
    ============================================================ */
 
-const CONFS = ['Liberty', 'Frontier'];
+const CONFS = ['AFC', 'NFC'];
 const DIVS = ['East', 'North', 'South', 'West'];
 
-/* city, nickname, code, main colour, second colour, local tax on top of federal (rough), market size 1-5, helmet badge */
+/* city, nickname, letters, main colour, second colour, local tax on top of federal (rough), market size 1-5,
+   and anything odd: at is where they really play, short is for tables when two teams share a city.
+   Saved careers and the schedule know a team by where it is in this list, so keep the order. */
 const TEAMS = [
-  // Liberty East
-  ['New York', 'Ironworkers', 'NYI', '#B5401A', '#F3E9DC', .11, 5, 'girder'],
-  ['Boston', 'Lamplighters', 'BOS', '#23395B', '#FFC93C', .09, 4, 'lamp'],
-  ['Buffalo', 'Snowplows', 'BUF', '#F2A900', '#1D1F21', .11, 2, 'plow'],
-  ['Toronto', 'Voyageurs', 'TOR', '#14532D', '#F1DDB4', .16, 4, 'canoe'],
-  // Liberty North
-  ['Pittsburgh', 'Furnace', 'PIT', '#7A1B12', '#FF9A3D', .04, 3, 'flame'],
-  ['Cleveland', 'Anvils', 'CLE', '#3C4650', '#E3E8EC', .05, 2, 'anvil'],
-  ['Cincinnati', 'Steamboats', 'CIN', '#0F4C81', '#F7D9B0', .04, 2, 'boat'],
-  ['Baltimore', 'Ospreys', 'BAL', '#5B2333', '#F4EDE4', .09, 3, 'bird'],
-  // Liberty South
-  ['Houston', 'Moonshots', 'HOU', '#2E2A72', '#D9DBFF', 0, 4, 'moon'],
-  ['San Antonio', 'Drovers', 'SAN', '#6B3A18', '#FFE1A8', 0, 2, 'horseshoe'],
-  ['Nashville', 'Twang', 'NSH', '#B3125B', '#FFE8F1', 0, 3, 'banjo'],
-  ['Jacksonville', 'Herons', 'JAX', '#3F6FA3', '#F2F7FC', 0, 1, 'heron'],
-  // Liberty West
-  ['Las Vegas', 'Sundowners', 'LVS', '#8C1C6A', '#FFB45E', 0, 4, 'sunset'],
-  ['Denver', 'Yetis', 'DEN', '#0B7189', '#EAFBFF', .044, 3, 'paw'],
-  ['Kansas City', 'Pitmasters', 'KCP', '#2B1A17', '#FF7A2F', .047, 3, 'grill'],
-  ['San Diego', 'Lifeguards', 'SDL', '#E5383B', '#FFFFFF', .133, 3, 'ring'],
-  // Frontier East
-  ['Philadelphia', 'Kites', 'PHI', '#0077B6', '#FFD93B', .07, 4, 'kite'],
-  ['Washington', 'Filibusters', 'WSH', '#2A2D43', '#C9CDE0', .1, 4, 'podium'],
-  ['Dallas', 'Rustlers', 'DAL', '#A35A12', '#1B1613', 0, 5, 'lasso'],
-  ['London', 'Drizzle', 'LDN', '#4A6A7C', '#E4F1F7', .1, 5, 'umbrella'],
-  // Frontier North
-  ['Chicago', 'Gales', 'CHI', '#0A2F6B', '#8FD3FF', .05, 5, 'wind'],
-  ['Detroit', 'Overdrive', 'DET', '#1C1C1E', '#B7F000', .05, 3, 'gear'],
-  ['Milwaukee', 'Cheesemakers', 'MIL', '#D97706', '#FFF6DC', .077, 1, 'cheese'],
-  ['Minnesota', 'Mosquitoes', 'MIN', '#40600F', '#FFD9DE', .0985, 3, 'mosquito'],
-  // Frontier South
-  ['Atlanta', 'Gridlock', 'ATL', '#33363B', '#FF5A3C', .052, 4, 'cone'],
-  ['New Orleans', 'Trombones', 'NOT', '#54208A', '#FFD54A', .03, 2, 'trombone'],
-  ['Tampa', 'Sunburn', 'TAM', '#F2637E', '#FFF3E8', 0, 3, 'sun'],
-  ['Charlotte', 'Auditors', 'CLT', '#135E4B', '#E3F5EC', .04, 2, 'ledger'],
-  // Frontier West
-  ['Los Angeles', 'Stuntmen', 'LAS', '#C1121F', '#FFD60A', .133, 5, 'star'],
-  ['San Francisco', 'Sourdoughs', 'SFO', '#A9713B', '#FFF4E0', .133, 4, 'loaf'],
-  ['Seattle', 'Ferrymen', 'SEA', '#0C5C5E', '#F0FFFE', .099, 3, 'ferry'],
-  ['Phoenix', 'Saguaros', 'PHX', '#4B7B2B', '#FFC2DE', .025, 3, 'cactus'],
-].map((t, i) => ({ id: i, city: t[0], name: t[1], abbr: t[2], c1: t[3], c2: t[4], tax: t[5], mkt: t[6], icon: t[7],
+  // AFC East
+  ['New York', 'Jets', 'NYJ', '#125740', '#FFFFFF', .11, 5, { short: 'NY Jets' }],
+  ['New England', 'Patriots', 'NWE', '#002244', '#C60C30', .09, 4, { at: 'Boston' }],
+  ['Buffalo', 'Bills', 'BUF', '#00338D', '#C60C30', .11, 2],
+  ['Miami', 'Dolphins', 'MIA', '#008E97', '#FC4C02', 0, 4],
+  // AFC North
+  ['Pittsburgh', 'Steelers', 'PIT', '#101820', '#FFB612', .04, 3],
+  ['Cleveland', 'Browns', 'CLE', '#311D00', '#FF3C00', .05, 2],
+  ['Cincinnati', 'Bengals', 'CIN', '#FB4F14', '#101010', .04, 2],
+  ['Baltimore', 'Ravens', 'BAL', '#241773', '#9E7C0C', .09, 3],
+  // AFC South
+  ['Houston', 'Texans', 'HOU', '#03202F', '#A71930', 0, 4],
+  ['Indianapolis', 'Colts', 'IND', '#002C5F', '#FFFFFF', .05, 2],
+  ['Tennessee', 'Titans', 'TEN', '#4B92DB', '#0C2340', 0, 3, { at: 'Nashville' }],
+  ['Jacksonville', 'Jaguars', 'JAX', '#006778', '#D7A22A', 0, 1],
+  // AFC West
+  ['Las Vegas', 'Raiders', 'LVR', '#101010', '#A5ACAF', 0, 4],
+  ['Denver', 'Broncos', 'DEN', '#FB4F14', '#002244', .044, 3],
+  ['Kansas City', 'Chiefs', 'KAN', '#E31837', '#FFB81C', .047, 3],
+  ['Los Angeles', 'Chargers', 'LAC', '#0080C6', '#FFC20E', .133, 4, { short: 'LA Chargers' }],
+  // NFC East
+  ['Philadelphia', 'Eagles', 'PHI', '#004C54', '#A5ACAF', .07, 4],
+  ['Washington', 'Commanders', 'WAS', '#5A1414', '#FFB612', .1, 4],
+  ['Dallas', 'Cowboys', 'DAL', '#003594', '#A5ACAF', 0, 5],
+  ['New York', 'Giants', 'NYG', '#0B2265', '#A71930', .11, 5, { short: 'NY Giants' }],
+  // NFC North
+  ['Chicago', 'Bears', 'CHI', '#0B162A', '#C83803', .05, 5],
+  ['Detroit', 'Lions', 'DET', '#0076B6', '#B0B7BC', .05, 3],
+  ['Green Bay', 'Packers', 'GNB', '#203731', '#FFB612', .077, 2],
+  ['Minnesota', 'Vikings', 'MIN', '#4F2683', '#FFC62F', .0985, 3, { at: 'Minneapolis' }],
+  // NFC South
+  ['Atlanta', 'Falcons', 'ATL', '#A71930', '#101010', .052, 4],
+  ['New Orleans', 'Saints', 'NOR', '#D3BC8D', '#101820', .03, 2],
+  ['Tampa Bay', 'Buccaneers', 'TAM', '#D50A0A', '#34302B', 0, 3, { at: 'Tampa' }],
+  ['Carolina', 'Panthers', 'CAR', '#0085CA', '#101820', .04, 2, { at: 'Charlotte' }],
+  // NFC West
+  ['Los Angeles', 'Rams', 'LAR', '#003594', '#FFA300', .133, 5, { short: 'LA Rams' }],
+  ['San Francisco', '49ers', 'SFO', '#AA0000', '#B3995D', .133, 4],
+  ['Seattle', 'Seahawks', 'SEA', '#002244', '#69BE28', .099, 3],
+  ['Arizona', 'Cardinals', 'ARI', '#97233F', '#FFB612', .025, 3, { at: 'Phoenix' }],
+].map((t, i) => ({ id: i, city: t[0], name: t[1], abbr: t[2], c1: t[3], c2: t[4], tax: t[5], mkt: t[6], at: (t[7] || {}).at || t[0], short: (t[7] || {}).short || t[0],
   conf: i >> 4, div: (i >> 2) & 3, dv: i >> 2 }));
 
 const divName = t => CONFS[TEAMS[t].conf] + ' ' + DIVS[TEAMS[t].div];
 const full = t => TEAMS[t].city + ' ' + TEAMS[t].name;
 
-/* tier 2 = powerhouse, 1 = solid, 0 = small */
-const COLLEGES = [
-  ['Gulf State', 'Barracudas', 2, '#00527A', '#FFB81C', 'barracuda'],
-  ['Great Plains State', 'Twisters', 2, '#5A3E85', '#E9E3F5', 'tornado'],
-  ['Magnolia A&M', 'Kingfishers', 2, '#1B4D8C', '#FF8A3D', 'kingfisher'],
-  ['Lakeshore State', 'Sturgeon', 2, '#22463B', '#E8E1C9', 'sturgeon'],
-  ['Cascade Union', 'Spruces', 2, '#1F5C3A', '#F3F0DF', 'spruce'],
-  ['Tidewater State', 'Oystermen', 2, '#7B2D3B', '#E6E9EE', 'oyster'],
-  ['Copper Valley', 'Dust Devils', 2, '#A6451C', '#FCE8D0', 'dust devil'],
-  ['Blue Ridge State', 'Fiddlers', 2, '#22335C', '#F2B705', 'fiddler'],
-  ['Ohio Valley Tech', 'Millers', 1, '#6A4A2B', '#F6E7C8', 'miller'],
-  ['Prairie Union', 'Combines', 1, '#C48A00', '#1F2A1C', 'combine harvester'],
-  ['High Desert State', 'Tumbleweeds', 1, '#8F5E2E', '#FFEFD2', 'tumbleweed'],
-  ['Northern Lakes', 'Icebreakers', 1, '#1E5F8A', '#E5F5FF', 'icebreaker'],
-  ['Bayou Tech', 'Crawdads', 1, '#A31621', '#FFE3C2', 'crawdad'],
-  ['Harbour City', 'Foghorns', 1, '#3E4C59', '#FFD166', 'foghorn'],
-  ['Piney Woods State', 'Woodpeckers', 1, '#8E1B1B', '#F1F1EC', 'woodpecker'],
-  ['Sierra Poly', 'Marmots', 1, '#3B6E8F', '#FFF1D6', 'marmot'],
-  ['Eastern Western State', 'Commuters', 0, '#44546A', '#F5F0E1', 'commuter'],
-  ['St Swithin\u2019s', 'Fighting Librarians', 0, '#5C3A2E', '#F3E9DA', 'librarian'],
-  ['Potato Valley State', 'Spuds', 0, '#7A5C2E', '#FFF4D9', 'potato'],
-  ['Flatland College', 'Horizons', 0, '#2B6A8F', '#FFE9A8', 'horizon'],
-  ['Three Forks A&M', 'Cutlery', 0, '#4B4F58', '#E8ECEF', 'fork'],
-  ['Marshland Teachers', 'Red Pens', 0, '#B3202C', '#FFFFFF', 'red pen'],
-  ['Cape Fogg', 'Keepers', 0, '#24505E', '#FCEFC7', 'lighthouse keeper'],
-  ['Dry Creek State', 'Paddlers', 0, '#8A6D3B', '#EAF6F7', 'canoeist'],
-].map((c, i) => ({ id: i, name: c[0], nick: c[1], tier: c[2], c1: c[3], c2: c[4], masc: c[5] }));
+/* name, nickname, letters, 2 a powerhouse 1 solid 0 small, two colours, and what the mascot is dressed as (blank is just "mascot").
+   That's all of the top division but Army, Navy and Air Force, because you'd owe them five years.
+   Saved careers know a college by where it is in this list, so new ones go on the end. */
+const COLLEGES = `
+Florida|Gators|FLA|2|#0021A5|#FA4616|alligator
+Oklahoma|Sooners|OU|2|#841617|#FDF9D8|horse
+Alabama|Crimson Tide|ALA|2|#9E1B32|#FFFFFF|elephant
+Michigan|Wolverines|MICH|2|#00274C|#FFCB05|wolverine
+Oregon|Ducks|ORE|2|#154733|#FEE123|duck
+Clemson|Tigers|CLEM|2|#F56600|#522D80|tiger
+USC|Trojans|USC|2|#990000|#FFC72C|horse
+Tennessee|Volunteers|TENN|2|#FF8200|#FFFFFF|bluetick hound
+Cincinnati|Bearcats|CIN|1|#E00122|#111111|bearcat
+Iowa State|Cyclones|ISU|1|#C8102E|#F1BE48|cardinal
+Boise State|Broncos|BSU|1|#0033A0|#D64309|bronco
+Minnesota|Golden Gophers|MINN|1|#7A0019|#FFCC33|gopher
+Tulane|Green Wave|TULN|1|#006747|#418FDE|pelican
+Boston College|Eagles|BC|1|#98002E|#BC9B6A|eagle
+Mississippi State|Bulldogs|MSST|1|#660000|#FFFFFF|bulldog
+California|Golden Bears|CAL|1|#003262|#FDB515|bear
+Western Michigan|Broncos|WMU|0|#532E1F|#F1C500|bronco
+Rice|Owls|RICE|0|#00205B|#C1C6C8|owl
+Wyoming|Cowboys|WYO|0|#492F24|#FFC425|cowboy
+Ball State|Cardinals|BALL|0|#BA0C2F|#FFFFFF|cardinal
+New Mexico State|Aggies|NMSU|0|#861F41|#FFFFFF|cowboy
+ULM|Warhawks|ULM|0|#840029|#FDB913|warhawk
+UMass|Minutemen|MASS|0|#881C1C|#FFFFFF|
+UTEP|Miners|UTEP|0|#041E42|#FF8200|miner
+Auburn|Tigers|AUB|2|#0C2340|#E87722|tiger
+Florida State|Seminoles|FSU|2|#782F40|#CEB888|
+Georgia|Bulldogs|UGA|2|#BA0C2F|#111111|bulldog
+LSU|Tigers|LSU|2|#461D7C|#FDD023|tiger
+Miami (Florida)|Hurricanes|MIA|2|#F47321|#005030|ibis
+Notre Dame|Fighting Irish|ND|2|#0C2340|#C99700|leprechaun
+Ohio State|Buckeyes|OSU|2|#BB0000|#A7B1B7|buckeye
+Ole Miss|Rebels|MISS|2|#14213D|#CE1126|shark
+Penn State|Nittany Lions|PSU|2|#041E42|#FFFFFF|lion
+Texas|Longhorns|TEX|2|#BF5700|#FFFFFF|longhorn
+Texas A&M|Aggies|TAMU|2|#500000|#FFFFFF|collie
+Indiana|Hoosiers|IND|2|#990000|#EEEDEB|bison
+Texas Tech|Red Raiders|TTU|2|#CC0000|#111111|
+Arizona|Wildcats|ARIZ|1|#0C234B|#AB0520|wildcat
+Arizona State|Sun Devils|ASU|1|#8C1D40|#FFC627|devil
+Arkansas|Razorbacks|ARK|1|#9D2235|#FFFFFF|razorback
+Baylor|Bears|BAY|1|#154734|#FFB81C|bear
+BYU|Cougars|BYU|1|#002E5D|#FFFFFF|cougar
+Colorado|Buffaloes|COLO|1|#111111|#CFB87C|buffalo
+Duke|Blue Devils|DUKE|1|#00539B|#FFFFFF|devil
+Georgia Tech|Yellow Jackets|GT|1|#B3A369|#003057|yellow jacket
+Houston|Cougars|HOU|1|#C8102E|#FFFFFF|cougar
+Illinois|Fighting Illini|ILL|1|#E84A27|#13294B|kingfisher
+Iowa|Hawkeyes|IOWA|1|#111111|#FFCD00|hawk
+James Madison|Dukes|JMU|1|#450084|#CBB677|bulldog
+Kansas|Jayhawks|KU|1|#0051BA|#E8000D|jayhawk
+Kansas State|Wildcats|KSU|1|#512888|#FFFFFF|wildcat
+Kentucky|Wildcats|UK|1|#0033A0|#FFFFFF|wildcat
+Louisville|Cardinals|LOU|1|#AD0000|#111111|cardinal
+Maryland|Terrapins|MD|1|#E03A3E|#FFD520|terrapin
+Memphis|Tigers|MEM|1|#003087|#898D8D|tiger
+Michigan State|Spartans|MSU|1|#18453B|#FFFFFF|
+Missouri|Tigers|MIZ|1|#111111|#F1B82D|tiger
+NC State|Wolfpack|NCST|1|#CC0000|#111111|wolf
+Nebraska|Cornhuskers|NEB|1|#E41C38|#FDF2D9|farmer
+North Carolina|Tar Heels|UNC|1|#7BAFD4|#13294B|ram
+Northwestern|Wildcats|NW|1|#4E2A84|#FFFFFF|wildcat
+Oklahoma State|Cowboys|OKST|1|#FF7300|#111111|cowboy
+Oregon State|Beavers|ORST|1|#DC4405|#111111|beaver
+Pittsburgh|Panthers|PITT|1|#003594|#FFB81C|panther
+Purdue|Boilermakers|PUR|1|#111111|#CEB888|railway engine
+Rutgers|Scarlet Knights|RUTG|1|#CC0033|#5F6A72|knight
+San Diego State|Aztecs|SDSU|1|#A6192E|#111111|
+SMU|Mustangs|SMU|1|#0033A0|#C8102E|mustang
+South Carolina|Gamecocks|SCAR|1|#73000A|#111111|gamecock
+South Florida|Bulls|USF|1|#006747|#CFC493|bull
+Stanford|Cardinal|STAN|1|#8C1515|#FFFFFF|tree
+Syracuse|Orange|SYR|1|#F76900|#000E54|orange
+TCU|Horned Frogs|TCU|1|#4D1979|#A3A9AC|horned frog
+UCF|Knights|UCF|1|#111111|#BA9B37|knight
+UCLA|Bruins|UCLA|1|#2774AE|#FFD100|bear
+UNLV|Rebels|UNLV|1|#CF0A2C|#666666|
+Utah|Utes|UTAH|1|#CC0000|#FFFFFF|hawk
+Vanderbilt|Commodores|VAN|1|#111111|#CFAE70|commodore
+Virginia|Cavaliers|UVA|1|#232D4B|#F84C1E|cavalier
+Virginia Tech|Hokies|VT|1|#630031|#CF4420|turkey
+Wake Forest|Demon Deacons|WAKE|1|#111111|#9E7E38|deacon
+Washington|Huskies|WASH|1|#4B2E83|#B7A57A|husky
+Washington State|Cougars|WSU|1|#981E32|#5E6A71|cougar
+West Virginia|Mountaineers|WVU|1|#002855|#EAAA00|mountaineer
+Wisconsin|Badgers|WIS|1|#C5050C|#FFFFFF|badger
+Akron|Zips|AKR|0|#041E42|#A89968|kangaroo
+Appalachian State|Mountaineers|APP|0|#111111|#FFCC00|mountaineer
+Arkansas State|Red Wolves|ARST|0|#CC092F|#111111|wolf
+Bowling Green|Falcons|BGSU|0|#FE5000|#4F2C1D|falcon
+Buffalo|Bulls|BUFF|0|#005BBB|#FFFFFF|bull
+Central Michigan|Chippewas|CMU|0|#6A0032|#FFC82E|
+Charlotte|49ers|CLT|0|#005035|#A49665|miner
+Coastal Carolina|Chanticleers|CCU|0|#006F71|#A27752|rooster
+Colorado State|Rams|CSU|0|#1E4D2B|#C8C372|ram
+Delaware|Fightin’ Blue Hens|DEL|0|#00539F|#FFDD31|blue hen
+East Carolina|Pirates|ECU|0|#592A8A|#FDC82F|pirate
+Eastern Michigan|Eagles|EMU|0|#006633|#FFFFFF|eagle
+FIU|Panthers|FIU|0|#081E3F|#B6862C|panther
+Florida Atlantic|Owls|FAU|0|#003366|#CC0000|owl
+Fresno State|Bulldogs|FRES|0|#DB0032|#002E6D|bulldog
+Georgia Southern|Eagles|GASO|0|#011E41|#87714D|eagle
+Georgia State|Panthers|GAST|0|#0039A6|#CC0000|panther
+Hawaii|Rainbow Warriors|HAW|0|#024731|#FFFFFF|
+Jacksonville State|Gamecocks|JVST|0|#CC0000|#FFFFFF|gamecock
+Kennesaw State|Owls|KENN|0|#0B1315|#FDBB30|owl
+Kent State|Golden Flashes|KENT|0|#002664|#EAAB00|golden eagle
+Liberty|Flames|LIB|0|#0A254E|#990000|eagle
+Louisiana|Ragin’ Cajuns|ULL|0|#CE181E|#FFFFFF|cayenne pepper
+Louisiana Tech|Bulldogs|LAT|0|#002F8B|#E31B23|bulldog
+Marshall|Thundering Herd|MRSH|0|#00B140|#FFFFFF|buffalo
+Miami (Ohio)|RedHawks|M-OH|0|#C41230|#FFFFFF|hawk
+Middle Tennessee|Blue Raiders|MTSU|0|#0066CC|#111111|winged horse
+Missouri State|Bears|MOST|0|#5E0009|#FFFFFF|bear
+Nevada|Wolf Pack|NEV|0|#003366|#807F84|wolf
+New Mexico|Lobos|UNM|0|#BA0C2F|#A7A8AA|wolf
+North Dakota State|Bison|NDSU|0|#0A5640|#FFC72C|bison
+North Texas|Mean Green|UNT|0|#00853E|#111111|eagle
+Northern Illinois|Huskies|NIU|0|#BA0C2F|#111111|husky
+Ohio|Bobcats|OHIO|0|#00694E|#CDA077|bobcat
+Old Dominion|Monarchs|ODU|0|#003057|#7C878E|lion
+Sacramento State|Hornets|SAC|0|#043927|#C4B581|hornet
+Sam Houston|Bearkats|SHSU|0|#F56423|#FFFFFF|bearkat
+San Jose State|Spartans|SJSU|0|#0055A2|#E5A823|
+South Alabama|Jaguars|USA|0|#00205B|#BF0D3E|jaguar
+Southern Miss|Golden Eagles|USM|0|#111111|#FFAA3C|golden eagle
+Temple|Owls|TEM|0|#9D2235|#FFFFFF|owl
+Texas State|Bobcats|TXST|0|#501214|#AC9155|bobcat
+Toledo|Rockets|TOL|0|#15397F|#FFDA00|rocket
+Troy|Trojans|TROY|0|#8A2432|#B3B5B8|
+Tulsa|Golden Hurricane|TLSA|0|#002D72|#C5B783|
+UAB|Blazers|UAB|0|#1E6B52|#F4C300|dragon
+UConn|Huskies|CONN|0|#000E2F|#FFFFFF|husky
+Utah State|Aggies|USU|0|#00263A|#8A8D8F|bull
+UTSA|Roadrunners|UTSA|0|#0C2340|#F15A22|roadrunner
+Western Kentucky|Hilltoppers|WKU|0|#C60C30|#FFFFFF|
+`.trim().split('\n').map((l, i) => { const c = l.split('|'); return { id: i, name: c[0], nick: c[1], abbr: c[2], tier: +c[3], c1: c[4], c2: c[5], masc: c[6] || 'mascot' }; });
 
-const TIER = ['Small college', 'Solid programme', 'Powerhouse'];
+const TIER = ['Small programme', 'Solid programme', 'Powerhouse'];
+
+/* what they were called before they were real, in list order, so that a career saved back then reads properly */
+const OLD = {
+  teams: 'New York/Ironworkers|Boston/Lamplighters|Buffalo/Snowplows|Toronto/Voyageurs|Pittsburgh/Furnace|Cleveland/Anvils|Cincinnati/Steamboats|Baltimore/Ospreys|Houston/Moonshots|San Antonio/Drovers|Nashville/Twang|Jacksonville/Herons|Las Vegas/Sundowners|Denver/Yetis|Kansas City/Pitmasters|San Diego/Lifeguards|Philadelphia/Kites|Washington/Filibusters|Dallas/Rustlers|London/Drizzle|Chicago/Gales|Detroit/Overdrive|Milwaukee/Cheesemakers|Minnesota/Mosquitoes|Atlanta/Gridlock|New Orleans/Trombones|Tampa/Sunburn|Charlotte/Auditors|Los Angeles/Stuntmen|San Francisco/Sourdoughs|Seattle/Ferrymen|Phoenix/Saguaros',
+  colleges: 'Gulf State|Great Plains State|Magnolia A&M|Lakeshore State|Cascade Union|Tidewater State|Copper Valley|Blue Ridge State|Ohio Valley Tech|Prairie Union|High Desert State|Northern Lakes|Bayou Tech|Harbour City|Piney Woods State|Sierra Poly|Eastern Western State|St Swithin’s|Potato Valley State|Flatland College|Three Forks A&M|Marshland Teachers|Cape Fogg|Dry Creek State',
+};
+
 const BOWLS = ['Laminate Flooring Bowl', 'Regional Airport Bowl', 'Gravy Bowl', 'Sensible Shoes Bowl', 'Roofing Supplies Bowl',
   'Car Wash Bowl', 'Low-Interest Loan Bowl', 'Self-Storage Bowl', 'Gutter Guard Bowl', 'Lost Luggage Bowl'];
 
@@ -350,7 +477,7 @@ const lastSeason = () => G.hist[G.hist.length - 1];
 /* ---------- a new career ---------- */
 function newGame(o) {
   G = {
-    v: 1, r: (o.seed == null ? Math.floor(Math.random() * 2147483647) : o.seed) | 0,
+    v: 2, r: (o.seed == null ? Math.floor(Math.random() * 2147483647) : o.seed) | 0,
     step: 'offer', yr: 2027, lvl: 'C',
     p: { name: o.name, num: o.num, pos: o.pos, age: 18, at: {}, cap: {}, stars: 3 },
     coach: 50, room: 50, fam: 62, mil: 3, fame: 900, bank: .004, fund: 0,
@@ -634,7 +761,7 @@ function udfaCard() {
   const opts = three.map(t => {
     const con = { type: 'udfa', yrs: 3, left: 3, aav: 1, gtd: .02, paid: 0 };
     const d = ovr() - G.L.d[t], thin = d > -6 ? 'thin at your position' : d > -12 ? 'a couple of people ahead of you' : 'stacked at your position';
-    return { t: `Join ${full(t)}`, sub: `Three years, nothing guaranteed, ${thin}`, a: 'join', team: t, con, badge: ['team', t] };
+    return { t: `Join the ${full(t)}`, sub: `Three years, nothing guaranteed, ${thin}`, a: 'join', team: t, con, badge: ['team', t] };
   });
   return { k: 'move', cat: 'After the draft', title: 'Nobody called. Then three people did', text: 'Two hundred and fifty-seven names, none of them yours. But rosters need bodies, and the phone\u2019s been going since the stage came down.', opts, pick: null };
 }
@@ -796,8 +923,8 @@ function deadline() {
   const S = G.S, good = TEAMS.map(t => t.id).filter(t => t !== G.team && S.w[t] >= 6).sort((a, b) => S.w[b] - S.w[a]).slice(0, 6);
   if (!good.length) return null;
   const t = pickOf(good);
-  return { k: 'deadline', cat: 'Trade deadline', title: 'It\u2019s 3.40 and the deadline\u2019s at four', text: `Your agent says ${full(t)} have rung. They\u2019re ${S.w[t]}\u2013${S.l[t]}. You\u2019re ${S.w[G.team]}\u2013${S.l[G.team]}. ${line('deadline')}`, team: t, pick: null, opts: [
-    { t: `Go to ${TEAMS[t].city}`, sub: 'New team, new coach, same season', a: 'go', badge: ['team', t] },
+  return { k: 'deadline', cat: 'Trade deadline', title: 'It\u2019s 3.40 and the deadline\u2019s at four', text: `Your agent says the ${full(t)} have rung. They\u2019re ${S.w[t]}\u2013${S.l[t]}. You\u2019re ${S.w[G.team]}\u2013${S.l[G.team]}. ${line('deadline')}`, team: t, pick: null, opts: [
+    { t: `Go to the ${TEAMS[t].name}`, sub: 'New team, new coach, same season', a: 'go', badge: ['team', t] },
     { t: 'Ask to stay', a: 'stay', fx: { coach: 7, room: 6, fame: 1.05 }, r: 'You stayed on a bad team on purpose. The equipment manager has given you the good towels.' },
     { t: 'Leave it to them', a: 'toss', sub: 'They decide, you find out', p: .5, r: 'Four o\u2019clock came and went. Nobody told you. You found out from the bus driver.' }] };
 }
@@ -945,7 +1072,7 @@ function offerOpt(t, con, verb) {
   const r = proRole(t, con), L = G.L, rec = G.fl.rec ? G.fl.rec[t] : null, tags = [];
   if (rec) tags.push(`${rec} last season`);
   tags.push(roleWords(r)); if (TEAMS[t].tax === 0) tags.push('no state tax');
-  return { t: `${verb} ${full(t)}`, sub: conText(con), sub2: tags.join(', ').replace(/^./, c => c.toUpperCase()), a: 'sign', team: t, con, badge: ['team', t] };
+  return { t: `${verb} the ${full(t)}`, sub: conText(con), sub2: tags.join(', ').replace(/^./, c => c.toUpperCase()), a: 'sign', team: t, con, badge: ['team', t] };
 }
 function freeAgency(title, text, stay) {
   const o = ovr(), age = G.p.age, D = P(), L = G.L, opts = [];
@@ -962,7 +1089,7 @@ function freeAgency(title, text, stay) {
   if (n >= 2) take(shuffle(others.filter(t => L.s[t] > 54 && need(t) > -7)).slice(0, 4), .86, .5);
   if (n >= 3) take(shuffle(others.filter(t => need(t) > 0)).slice(0, 6), .98, .52);
   if (o < 71 && G.proY < 4 && age < 27 && o >= 50) {
-    const ps = { type: 'ps', yrs: 1, left: 1, aav: PSPAY, gtd: 0, paid: 0 }, line = t => ({ t: (t === cur ? 'Another year with ' : 'Join ') + full(t), sub: conText(ps), sub2: 'Practise all week, watch on Sunday', a: 'sign', team: t, con: { ...ps }, badge: ['team', t] });
+    const ps = { type: 'ps', yrs: 1, left: 1, aav: PSPAY, gtd: 0, paid: 0 }, line = t => ({ t: (t === cur ? 'Another year with the ' : 'Join the ') + full(t), sub: conText(ps), sub2: 'Practise all week, watch on Sunday', a: 'sign', team: t, con: { ...ps }, badge: ['team', t] });
     if (stay && !opts.some(x => x.team === cur)) opts.push(line(cur));
     if (opts.length < 3) { const t = shuffle(others.filter(t => !used.includes(t))).sort((a, b) => L.d[a] - L.d[b])[0]; opts.push(line(t)); }
   }
@@ -1045,7 +1172,7 @@ function rehabCard(n) {
 function askTrade() {
   if (G.fl.askYr === G.yr) return; G.fl.askYr = G.yr;
   if (!chance(clamp(.3 + (ovr() - 72) * .03, .15, .8))) { G.coach = clamp(G.coach - 8, 0, 100); G.room = clamp(G.room - 4, 0, 100); return 'They said no. They said it in the newspaper, too.'; }
-  const o = ovr(), used = [G.team], opts = [{ t: `Stay with ${full(G.team)}`, sub: 'Forget you asked', a: 'stay', badge: ['team', G.team] }];
+  const o = ovr(), used = [G.team], opts = [{ t: `Stay with the ${full(G.team)}`, sub: 'Forget you asked', a: 'stay', badge: ['team', G.team] }];
   for (const t of shuffle(TEAMS.map(t => t.id).filter(t => t !== G.team && o - G.L.d[t] > -5)).sort((a, b) => G.L.s[b] - G.L.s[a]).filter((_, i) => i % 4 === 0).slice(0, 3)) {
     const con = { ...G.con }; opts.push({ ...offerOpt(t, con, 'Go to'), sub: `Same contract, ${con.left} year${con.left > 1 ? 's' : ''} left at ${money(con.aav)}` });
   }
@@ -1119,13 +1246,13 @@ function resolve(card) {
     case 'quiet':
       if (o.a === 'retire') { f.quit = 'quiet'; break; }
       f.waits = (f.waits || 0) + 1;
-      if (chance(o.p)) { const t = pickOf(TEAMS.filter(t => t.id !== G.team)).id; sign(t, { type: 'min', yrs: 1, left: 1, aav: minPay() * .5, gtd: 0 }); G.miss = 9; log(`${full(t)} rang in October. They were short of bodies and you had one.`); }
+      if (chance(o.p)) { const t = pickOf(TEAMS.filter(t => t.id !== G.team)).id; sign(t, { type: 'min', yrs: 1, left: 1, aav: minPay() * .5, gtd: 0 }); G.miss = 9; log(`The ${full(t)} rang in October. They were short of bodies and you had one.`); }
       else { f.quit = 'quiet'; } break;
     case 'tag': {
       const tagCon = { type: 'tag', yrs: 1, left: 1, aav: card.aav, gtd: card.aav, paid: 0 }; f.tags = (f.tags || 0) + 1;
       if (o.a === 'sign') { G.con = tagCon; G.coach = clamp(G.coach + 4, 0, 100); log('You signed it. One year, enormous money, and the same conversation again next March.'); }
       if (o.a === 'hold') { if (chance(o.p)) { G.con = deal(G.team, 1.12, .62); G.coach = clamp(G.coach - 3, 0, 100); log(`They blinked in August. ${conText(G.con)}.`); } else { G.con = tagCon; G.miss += 2; G.coach = clamp(G.coach - 9, 0, 100); log('Nobody blinked. You signed the tag on a Wednesday and missed two games getting fit.'); } }
-      if (o.a === 'trade') { if (chance(o.p)) { const t = pickOf(TEAMS.map(t => t.id).filter(t => t !== G.team && ovr() - G.L.d[t] > 0)) ?? G.team; const con = deal(t, 1.06, .58); if (t !== G.team) arrive(t); G.con = con; log(`${full(t)} gave up two first-round picks for you. ${conText(con)}.`); } else { G.con = tagCon; G.room = clamp(G.room - 6, 0, 100); log('They said no and printed your name on the season ticket.'); } }
+      if (o.a === 'trade') { if (chance(o.p)) { const t = pickOf(TEAMS.map(t => t.id).filter(t => t !== G.team && ovr() - G.L.d[t] > 0)) ?? G.team; const con = deal(t, 1.06, .58); if (t !== G.team) arrive(t); G.con = con; log(`The ${full(t)} gave up two first-round picks for you. ${conText(con)}.`); } else { G.con = tagCon; G.room = clamp(G.room - 6, 0, 100); log('They said no and printed your name on the season ticket.'); } }
       break;
     }
     case 'extend':
@@ -1161,7 +1288,7 @@ function resolve(card) {
     case 'deadline': {
       const go = o.a === 'go' || (o.a === 'toss' && chance(.5));
       if (o.a === 'stay') { fx(o.fx); log(o.r); break; }
-      if (go) { const c = G.con, t = card.team; arrive(t); G.con = c; G.fl.traded = 1; G.role = 'Starter'; G.S.form2 += 1; G.S.note.push(`Traded to ${full(t)} at the deadline.`); log(`You learned the playbook on the plane. The man in the next seat now knows it too.`); }
+      if (go) { const c = G.con, t = card.team; arrive(t); G.con = c; G.fl.traded = 1; G.role = 'Starter'; G.S.form2 += 1; G.S.note.push(`Traded to the ${full(t)} at the deadline.`); log(`You learned the playbook on the plane. The man in the next seat now knows it too.`); }
       else log('Four o\u2019clock came and went. You found out you were staying from the bus driver.');
       break;
     }
@@ -1254,7 +1381,7 @@ function draw(ph, n) {
 function say(s) {
   if (!s) return '';
   const f = G.fl, T = G.team != null ? TEAMS[G.team] : null, C = G.col ? COLLEGES[G.col.id] : null, kid = f.kids ? G.nm.kids[f.kids - 1] : G.nm.kids[0];
-  const w = { pn: G.nm.partner, job: G.nm.job, kid, nkid: G.nm.kids[f.kids || 0] || 'Pat', dog: G.nm.dog, city: T ? T.city : C ? C.name : '', team: T ? T.name : C ? C.nick : '', coach: G.L && T ? G.L.co[G.team] : G.nm.coach, mate: G.nm.mate, heir: G.nm.heir, masc: C ? C.masc : '', num: G.p.num, qb: G.p.pos === 'QB' ? 'punter' : 'quarterback', last: G.p.name.trim().split(/\s+/).pop(), first: G.p.name.trim().split(/\s+/)[0] };
+  const w = { pn: G.nm.partner, job: G.nm.job, kid, nkid: G.nm.kids[f.kids || 0] || 'Pat', dog: G.nm.dog, city: T ? T.at : C ? C.name : '', team: T ? T.name : C ? C.nick : '', coach: G.L && T ? G.L.co[G.team] : G.nm.coach, mate: G.nm.mate, heir: G.nm.heir, masc: C ? C.masc : '', num: G.p.num, qb: G.p.pos === 'QB' ? 'punter' : 'quarterback', last: G.p.name.trim().split(/\s+/).pop(), first: G.p.name.trim().split(/\s+/)[0] };
   return s.replace(/\{(\w+)\}/g, (m, k) => w[k] ?? m);
 }
 /* what the player is told before choosing */
@@ -1285,6 +1412,17 @@ function view(card) {
   if (card.k === 'ev') { const E = CARD[card.id]; return { cat: E.cat, title: say(E.t), text: say(typeof E.x === 'function' ? E.x() : E.x), opts: E.o.map(o => ({ t: say(o.t), sub: '', chips: chipsOf(o) })) }; }
   if (card.k === 'final') { const F = FINALS[G.p.pos][card.i]; return { cat: TITLE, title: F.t, text: F.x, scene: F, opts: F.o.map(o => { const a = P().at.find(x => x[0] === o.k); return { t: o.t, sub: `${a[1]} ${Math.round(G.p.at[o.k])}`, chips: [] }; }) }; }
   return { cat: card.cat, title: card.title, text: card.text, opts: card.opts.map(o => ({ t: o.t, sub: o.sub || '', sub2: o.sub2 || '', badge: o.badge, chips: chipsOf(o) })) };
+}
+
+/* a career saved before the teams were real. They're in the same places in the lists, so only the words that were already written down need changing */
+function renamed(s) {
+  const to = {};
+  OLD.colleges.split('|').forEach((c, i) => { to[c] = COLLEGES[i].name; });
+  OLD.teams.split('|').forEach((x, i) => { const [c, n] = x.split('/'); to[c] = TEAMS[i].city; to[`${c} ${n}`] = full(i); });
+  const re = new RegExp(Object.keys(to).sort((a, b) => b.length - a.length).join('|'), 'g');
+  const fix = x => { if (typeof x === 'string') return x.replace(re, m => to[m]).replace('playing in New York', 'playing in London'); if (x && typeof x === 'object') for (const k in x) x[k] = fix(x[k]); return x; };
+  fix(s.cards); fix(s.news); for (const h of s.hist || []) fix(h.note); if (s.S) fix(s.S.note);
+  s.v = 2; return s;
 }
 
 /* ============================================================
@@ -1952,19 +2090,12 @@ const CARDS = [
     { t: 'Pay it and do it again', fx: { c: .042, fame: 1.25, room: 5, coach: -4 }, r: 'It was $28,000 this time. The pylon has an agent.' },
     { t: 'Appeal', p: .35, y: { fame: 1.15 }, yr: 'The panel watched it eleven times and agreed that it was quite good.', n: { c: .03 }, nr: 'They’ve added a fine for the tone of the appeal.' },
   ] },
-{ id: 'london', ph: 'mid', cat: 'Game week', if: () => G.team !== 19, t: 'You’re playing in London',
+{ id: 'london', ph: 'mid', cat: 'Game week', t: 'You’re playing in London',
   x: 'It’s half past two in the afternoon and half past nine in the morning. A man in the crowd is wearing four different teams’ shirts.',
   o: [
     { t: 'Sleep on the plane', fx: { form: 2 }, r: 'You played well. You were the only one awake.' },
     { t: 'See the city', fx: { fam: 4, fame: 1.05, form: -1 }, r: 'You walked nine miles and were told to mind the gap. You’ve thought about little else.' },
     { t: 'Ask for a cup of tea', fx: { room: 5 }, r: 'It came to the bench in the second quarter, with a saucer. You finished it before going back on. Standards.' },
-  ] },
-{ id: 'flight', ph: 'mid', cat: 'Game week', if: () => G.team === 19, w: 12, rep: 1, t: 'Another flight',
-  x: 'Every away game’s an ocean away. You’ve seen every film on the plane, including the ones about dogs.',
-  o: [
-    { t: 'Learn to sleep sitting up', fx: { mil: -1, form: 1 }, r: 'You can do it anywhere now. You did it in a restaurant.' },
-    { t: 'Start a card school', fx: { room: 7 }, r: 'It’s for matchsticks. The strong safety owes you nine thousand matchsticks.' },
-    { t: 'Work', fx: { mind: 2, form: .5 }, r: 'You watch film from Heathrow to Greenland, and then you just watch Greenland.' },
   ] },
 { id: 'bonus', ph: 'mid', cat: 'Money', if: () => started() && G.con.type !== 'ps', w: 5, t: 'One short of a bonus',
   x: () => `You need one more ${{ QB: 'touchdown pass', RB: 'carry', WR: 'catch', EDGE: 'sack', CB: 'interception', K: 'field goal' }[G.p.pos]} for a $400,000 bonus. You’re winning by 24, and the coach is putting the reserves on.`,
@@ -2238,48 +2369,20 @@ const INK = '#15181c';
 const on = h => contrast(h, '#ffffff') >= 3.9 ? '#ffffff' : INK;
 /* the second colour if it reads on the first, otherwise black or white */
 const second = (c1, c2) => contrast(c1, c2) >= 3 ? c2 : on(c1);
+/* the same for the small letters on a badge, which need more of a difference */
+const reads = (c1, c2) => contrast(c1, c2) >= 4 ? c2 : on(c1);
 function shade(h, k) { const f = i => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k).toString(16).padStart(2, '0'); }; return '#' + f(1) + f(3) + f(5); }
 
-/* ---------- helmet badges: 24 x 24, c = mark, b = helmet showing through ---------- */
-const ICON = {
-  girder: (c, b) => `<path d="M3 4h18v4.500h-6.300v7H21V20H3v-4.500h6.300v-7H3z" fill="${c}"/><g fill="${b}"><circle cx="5.500" cy="6.200" r=".9"/><circle cx="18.500" cy="6.200" r=".9"/><circle cx="5.500" cy="17.800" r=".9"/><circle cx="18.500" cy="17.800" r=".9"/></g>`,
-  lamp: (c, b) => `<path d="M8.500 6a3.500 3.500 0 0 1 7 0" fill="none" stroke="${c}" stroke-width="1.600"/><path d="M7.500 6h9l2 3.500h-13zM7 10.500h10L15.800 20H8.200zM7 21h10v1.500H7z" fill="${c}"/><path d="M12 11.500c1.800 2 2.600 3.200 2.600 4.600a2.600 2.600 0 0 1-5.200 0c0-1.400.8-2.600 2.600-4.600z" fill="${b}"/>`,
-  plow: c => `<path d="M12 3L23 17.500l-4.300 2.800L12 11.500l-6.700 8.800L1 17.500z" fill="${c}"/><path d="M12 15l3.200 4.500H8.800z" fill="${c}"/>`,
-  canoe: c => `<path d="M1.500 10.500c5 2 16 2 21 0-.8 5.700-4 8-10.500 8S2.300 16.200 1.500 10.500z" fill="${c}"/><path d="M7.500 21L15 5" stroke="${c}" stroke-width="1.700"/><ellipse cx="16.300" cy="3.600" rx="1.900" ry="3.300" transform="rotate(25 16.300 3.600)" fill="${c}"/>`,
-  flame: (c, b) => `<path d="M12.500 1.500c.7 4.200 6.500 6.500 6.500 13a7 7 0 0 1-14 .2c0-3.700 2.500-4.900 2.500-8.200 1.900.9 2.900 2.400 3 4.300 1.600-2.300 2.300-5.400 2-9.300z" fill="${c}"/><path d="M12 13c2 1.800 2.900 3.200 2.900 4.900a2.900 2.900 0 0 1-5.800 0c0-1.700 1.200-2.700 2.900-4.900z" fill="${b}"/>`,
-  anvil: c => `<path d="M2 5.500h14.500c.3 1.800 2 2.700 5.500 2.700-1 3.400-3.800 4.600-7.400 4.600l1 3.200h2.900v3.500h-13V16h2.900l1-3.200C5.500 12.500 2.700 9.700 2 5.500z" fill="${c}"/>`,
-  boat: (c, b) => `<path d="M1 15.500h15v4.500H4zM3.500 11.500H14V15H3.500zM5 8h7v3H5zM5.500 1.500h2v6h-2zM9.500 1.500h2v6h-2z" fill="${c}"/><circle cx="18" cy="15" r="5.300" fill="${c}"/><path d="M18 11v8M14 15h8M15.200 12.200l5.600 5.600M20.800 12.200l-5.600 5.600" stroke="${b}" stroke-width="1.100"/>`,
-  bird: c => `<path d="M12 7.500C9 3.200 5 2.300.5 3.800c3 .8 4.300 2.700 5.300 5 1.200 2.800 2.700 4 4.400 4.300L8 20.500l4-2.900 4 2.900-2.200-7.400c1.700-.3 3.200-1.500 4.400-4.300 1-2.300 2.300-4.200 5.300-5C19 2.300 15 3.200 12 7.500z" fill="${c}"/>`,
-  moon: c => `<path d="M14 2.500a9.700 9.700 0 1 0 7.300 14.800A9 9 0 0 1 14 2.500z" fill="${c}"/><path d="M18.500 4l.9 2.300 2.400.2-1.900 1.500.6 2.400-2-1.300-2.100 1.300.6-2.400L15.100 6.500l2.500-.2z" fill="${c}"/>`,
-  horseshoe: (c, b) => `<path d="M4 2.500h4.800v10a3.200 3.200 0 0 0 6.400 0v-10H20v10.300a8 8 0 0 1-16 0z" fill="${c}"/><g fill="${b}"><circle cx="6.400" cy="6" r=".9"/><circle cx="6.400" cy="10.500" r=".9"/><circle cx="17.600" cy="6" r=".9"/><circle cx="17.600" cy="10.500" r=".9"/><circle cx="8.300" cy="15.800" r=".9"/><circle cx="15.700" cy="15.800" r=".9"/></g>`,
-  banjo: (c, b) => `<path d="M10.500 11.800l7.700-8.200 2.200 2-7.700 8.300z" fill="${c}"/><path d="M17.300 2.200l2.300-1.700 4 3.700-1.900 2.200z" fill="${c}"/><circle cx="11.300" cy="12.500" r="4.200" fill="${c}"/><circle cx="7.300" cy="16.700" r="5.900" fill="${c}"/><circle cx="9.200" cy="14.700" r="2" fill="${b}"/><path d="M4.500 17.500l2.900 2.900" stroke="${b}" stroke-width="1.600"/>`,
-  heron: c => `<path d="M13.500 2.500c-3.300 0-4.700 2.200-3.700 5.200.8 2.400.7 3.700-1.300 4.700-3 1.500-5.200 3-6.500 6 6 .8 10.900-.2 12.800-3.700 1.200-2.200.5-4.400-.7-6.500-.8-1.400-.3-2.300.8-2.300l7.600-1.400c-3-.7-5.500-2-9-2z" fill="${c}"/><path d="M10 17.500V23M13 16.500V23" stroke="${c}" stroke-width="1.300"/>`,
-  sunset: c => `<path d="M2.500 13.500a9.500 9.500 0 0 1 19 0z" fill="${c}"/><path d="M4 15.300h16v2H4zM6.500 18.700h11v1.700h-11zM9 21.700h6v1.300H9z" fill="${c}"/>`,
-  paw: c => `<path d="M6 13.500c0-3 2.500-4.500 6-4.500s6 1.500 6 4.500c0 4-1.500 9-6 9s-6-5-6-9z" fill="${c}"/><g fill="${c}"><ellipse cx="4.200" cy="7.700" rx="1.700" ry="2.500"/><ellipse cx="8.300" cy="4.600" rx="1.800" ry="2.700"/><ellipse cx="13" cy="4" rx="1.800" ry="2.700"/><ellipse cx="17.300" cy="5.300" rx="1.700" ry="2.500"/><ellipse cx="20.600" cy="8.600" rx="1.500" ry="2.200"/></g>`,
-  grill: c => `<path d="M2 11h20a10 8.500 0 0 1-20 0z" fill="${c}"/><path d="M7 18l-2.500 5M17 18l2.500 5M7.500 8.500c-1.500-2 1.500-3 0-5.500M12 8.500c-1.500-2 1.500-3 0-5.500M16.500 8.500c-1.500-2 1.500-3 0-5.500" fill="none" stroke="${c}" stroke-width="1.800" stroke-linecap="round"/>`,
-  ring: (c, b) => `<circle cx="12" cy="12" r="10" fill="${c}"/><circle cx="12" cy="12" r="4.300" fill="${b}"/><path d="M12 2v5.700M12 16.300V22M2 12h5.700M16.300 12H22" stroke="${b}" stroke-width="3.600"/>`,
-  kite: (c, b) => `<path d="M13.500 1.500L21 9l-9.500 8.500L6 7z" fill="${c}"/><path d="M13.500 1.500l-2 16M6 7l15 2" stroke="${b}" stroke-width="1.100"/><path d="M11.500 17.500c-3 .5-1 3-3.500 3.500S5 19 2.500 21.500" fill="none" stroke="${c}" stroke-width="1.700"/>`,
-  podium: c => `<path d="M4 9.500h16l-1.600 4h-1.400V22H7v-8.500H5.600z" fill="${c}"/><path d="M12 9.500L8.500 4.500M12 9.500l3.500-5" stroke="${c}" stroke-width="1.500"/><circle cx="8.200" cy="3.700" r="1.900" fill="${c}"/><circle cx="15.800" cy="3.700" r="1.900" fill="${c}"/>`,
-  lasso: c => `<ellipse cx="12" cy="7.500" rx="9.500" ry="5" fill="none" stroke="${c}" stroke-width="2.500"/><path d="M17.500 11.500c2.500 4-3 4-6 5.300s-2 4.700 2 5" fill="none" stroke="${c}" stroke-width="2.500" stroke-linecap="round"/>`,
-  umbrella: c => `<path d="M1.500 12.500C1.500 6.500 6 3 12 3s10.500 3.500 10.500 9.500c-1.800-1.600-3.600-1.600-5.200 0-1.700-1.600-3.500-1.600-5.300 0-1.800-1.600-3.600-1.600-5.300 0-1.600-1.600-3.400-1.600-5.200 0z" fill="${c}"/><path d="M12 1.500v18a2.200 2.200 0 0 0 4.400 0" fill="none" stroke="${c}" stroke-width="1.700" stroke-linecap="round"/>`,
-  wind: c => `<path d="M2 8h12.500a3 3 0 1 0-3-3M2 12.500h17a3 3 0 1 1-3 3M2 17h8.500a2.700 2.700 0 1 1-2.700 2.700" fill="none" stroke="${c}" stroke-width="2.500" stroke-linecap="round"/>`,
-  gear: (c, b) => `<g fill="${c}"><circle cx="12" cy="12" r="7.500"/>${[0, 45, 90, 135].map(a => `<rect x="10" y="1.500" width="4" height="21" rx=".6" transform="rotate(${a} 12 12)"/>`).join('')}</g><circle cx="12" cy="12" r="3.300" fill="${b}"/>`,
-  cheese: (c, b) => `<path d="M1.500 13.500L14 4.500c5 0 8.500 3.500 8.500 9zM1.500 15h21v5.500h-21z" fill="${c}"/><g fill="${b}"><circle cx="13.500" cy="10" r="1.700"/><circle cx="18" cy="11.500" r="1.100"/><circle cx="7" cy="17.800" r="1.500"/><circle cx="15.500" cy="17.500" r="1.200"/></g>`,
-  mosquito: c => `<path d="M12 9L2 22" stroke="${c}" stroke-width="1.300"/><ellipse cx="14.500" cy="13" rx="2.300" ry="6.500" transform="rotate(-28 14.500 13)" fill="${c}"/><circle cx="11.500" cy="7.500" r="2.200" fill="${c}"/><path d="M13 9C16 3 20 1.500 23 3c-1 4-4.500 6.500-9 7.500zM12.500 10C8 6 4 6 1.500 8.500 4 11.500 8 12 12.500 11.500z" fill="${c}" opacity=".85"/><path d="M15 12l6 1.500M16 15l5 3.500M14 16l-3.500 6" stroke="${c}" stroke-width="1.100"/>`,
-  cone: (c, b) => `<path d="M10 2h4l5 16.500H5zM2.500 18.500h19V22h-19z" fill="${c}"/><path d="M8.600 7.500h6.800l1 3.400H7.600zM6.700 13.500h10.600l.8 2.500H5.900z" fill="${b}"/>`,
-  trombone: c => `<path d="M8 8.500h10.500a3.200 3.200 0 0 1 0 6.400H4" fill="none" stroke="${c}" stroke-width="2"/><path d="M8.500 10.500L1 4v9z" fill="${c}"/><path d="M13 7v9.500" stroke="${c}" stroke-width="2"/><path d="M4 13.200v3.400" stroke="${c}" stroke-width="2.200" stroke-linecap="round"/>`,
-  sun: c => `<circle cx="12" cy="12" r="5.300" fill="${c}"/><g stroke="${c}" stroke-width="2.600" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 4V2" transform="rotate(${a} 12 12)"/>`).join('')}</g>`,
-  ledger: (c, b) => `<path d="M4 2h13l3.500 3.500V22H4z" fill="${c}"/><path d="M7 7.500h7M7 11h4" stroke="${b}" stroke-width="1.600"/><path d="M8 16l2.700 2.700 6-7" fill="none" stroke="${b}" stroke-width="2.300"/>`,
-  star: c => `<path d="M14.500 2l2.300 5.600 6 .5-4.600 3.900 1.500 5.900-5.200-3.200-5.100 3.200 1.400-5.900-4.600-3.900 6-.5z" fill="${c}"/><path d="M1 13h5M2.500 17h5M5 21h6" stroke="${c}" stroke-width="1.900" stroke-linecap="round"/>`,
-  loaf: (c, b) => `<path d="M1.500 14c0-5.500 4.500-9 10.500-9s10.500 3.500 10.500 9c0 3.300-2 5-5 5h-11c-3 0-5-1.700-5-5z" fill="${c}"/><path d="M7 8.500c1.500 1 2 2.700 1.800 5M11.500 7.500c1.500 1.200 2 3 1.800 5.500M16 8c1.400 1.200 1.900 2.800 1.700 5" fill="none" stroke="${b}" stroke-width="1.600" stroke-linecap="round"/>`,
-  ferry: c => `<path d="M2 13.500h20l-3 5H5zM5 8.500h14v4H5zM9 4h6v3.500H9z" fill="${c}"/><path d="M1.500 21c2-1.500 3.500-1.500 5.300 0 1.700 1.400 3.400 1.400 5.200 0 1.800-1.400 3.500-1.400 5.200 0 1.800 1.500 3.300 1.500 5.300 0" fill="none" stroke="${c}" stroke-width="1.500"/>`,
-  cactus: c => `<path d="M9.700 4.500a2.300 2.300 0 0 1 4.600 0v9.700h2.200V9a1.900 1.900 0 0 1 3.800 0v5.200a3.800 3.800 0 0 1-3.800 3.800h-2.200v4.500H9.700v-6.700H7.500A3.800 3.800 0 0 1 3.700 12V7.500a1.900 1.900 0 0 1 3.800 0V12h2.200z" fill="${c}"/>`,
-};
+/* ---------- badges: a plain helmet or pennant in the team's colours, with its letters on. They aren't the teams' logos.
+   If you've added a picture of your own for a team, that goes here instead (see ui.js) ---------- */
+const LOGO = {};
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const own = (name, size, cls) => LOGO[slug(name)] ? `<svg class="${cls.replace('flip', '')}" width="${size}" height="${Math.round(size * .875)}" viewBox="0 0 64 56" role="img" aria-label="${name}"><rect x="4" width="56" height="56" rx="12" fill="#fff"/><image href="${LOGO[slug(name)]}" x="8" y="4" width="48" height="48"/></svg>` : '';
 
 /* a helmet, facing right */
 function helmet(t, size = 40, cls = '') {
-  const T = TEAMS[t], c = T.c1, m = second(T.c1, T.c2), bar = contrast(T.c2, '#ffffff') < 1.35 ? '#8b939b' : T.c2, dk = shade(c, -.32);
-  const lined = cls.includes('stick');
+  const T = TEAMS[t], c = T.c1, m = reads(T.c1, T.c2), bar = contrast(T.c2, '#ffffff') < 1.35 ? '#8b939b' : T.c2, dk = shade(c, -.32);
+  const lined = cls.includes('stick'), mine = own(full(t), size, 'helm ' + cls); if (mine) return mine;
   return `<svg class="helm ${cls}" width="${size}" height="${Math.round(size * (lined ? .86 : .875))}" viewBox="${lined ? '1 -1.500 66 57' : '0 0 64 56'}" role="img" aria-label="${full(t)}">
   ${lined ? `<path d="M7 32C5.500 14.500 19 3 35 3c15.500 0 25 10.500 25 23.500V31l1.500 5.700c.5 5-.6 9.300-3.500 13.300H18C10 49.500 7.700 41 7 32z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>` : ''}
   <path d="M7 32C5.500 14.500 19 3 35 3c15.500 0 25 10.500 25 23.500V31l-13.500 1c-3 .2-4.200 2-3.600 4.600l1.700 7.200c.8 3.500-1.200 5.700-4.600 5.700H18C10 49.500 7.700 41 7 32z" fill="${c}"/>
@@ -2287,15 +2390,15 @@ function helmet(t, size = 40, cls = '') {
   <path d="M20 8.500C28 3.500 43 3 52 11" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.600" stroke-linecap="round"/>
   <path d="M45 35.500l16.500 1.200c.5 5-.6 9.300-3.500 13.300H46M61.500 43H45.500" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/>
   <path d="M45 35.500l16.500 1.200c.5 5-.6 9.300-3.500 13.300H46M61.500 43H45.500" fill="none" stroke="${bar}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="translate(14.500 11.500) scale(1.080)">${ICON[T.icon](m, c)}</g></svg>`;
+  ${size < 30 ? '' : `<text x="28" y="30"${cls.includes('flip') ? ' transform="matrix(-1 0 0 1 56 0)"' : ''} text-anchor="middle" font-family="Alumni Sans Collegiate One, Impact, sans-serif" font-size="21" fill="${m}">${T.abbr}</text>`}</svg>`;
 }
 /* a felt pennant for colleges */
 function pennant(id, size = 44, cls = '') {
-  const C = COLLEGES[id], m = second(C.c1, C.c2), ini = C.name.replace(/[^A-Za-z ]/g, '').split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
+  const C = COLLEGES[id], m = reads(C.c1, C.c2), ini = C.abbr, big = ini.length < 3, f = [25, 25, 25, 21, 17][ini.length], mine = own(`${C.name} ${C.nick}`, size, 'penn ' + cls); if (mine) return mine;
   return `<svg class="penn ${cls}" width="${size}" height="${Math.round(size * .68)}" viewBox="0 0 66 45" role="img" aria-label="${C.name}">
   ${cls.includes('stick') ? '<path d="M5 3l58 17.500c1.600.5 1.600 2.500 0 3L5 42z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' : ''}
   <path d="M5 3l58 17.500c1.600.5 1.600 2.500 0 3L5 42z" fill="${C.c1}"/><path d="M5 3v39l3.500-1.100V4.100z" fill="${C.c2}"/><path d="M5 42l58-18.500c.8-.2 1.200-.8 1.200-1.500L5 38z" fill="${shade(C.c1, -.28)}"/>
-  <text x="${ini.length > 2 ? 12 : 13}" y="${ini.length > 2 ? 29 : 31}" font-family="Alumni Sans Collegiate One, Impact, sans-serif" font-size="${ini.length > 2 ? 21 : 25}" fill="${m}">${ini}</text></svg>`;
+  <text x="${big ? 13 : 12}" y="${ini.length > 3 ? 27.500 : big ? 31 : 29}" font-family="Alumni Sans Collegiate One, Impact, sans-serif" font-size="${f}" fill="${m}">${ini}</text></svg>`;
 }
 const badge = (b, size) => !b ? '' : b[0] === 'team' ? helmet(b[1], size) : pennant(b[1], size + 4);
 
@@ -2489,7 +2592,8 @@ function startScreen() {
   </form>
   ${past.length ? `<section class="past"><h2>Past careers</h2><ul>${past.slice(0, 6).map(c => `<li><span><b>${esc(c.name)}</b><small>${POS[c.pos].name}, ${plural(c.yrs, 'season')}${c.rings ? `, ${plural(c.rings, 'title')}` : ''}</small></span><span>${c.in ? 'Hall of Fame' : plural(Math.round(c.leg), 'yard')}</span></li>`).join('')}</ul></section>` : ''}
   <details class="row"><summary><span>New to football?</span></summary><div class="in"><dl class="words">${WORDS.map(w => `<div><dt>${w[0]}</dt><dd>${w[1]}</dd></div>`).join('')}</dl></div></details>
-  <p class="fine">Every team, college, coach and trophy is made up. It isn’t connected to any real league.</p><p class="fine" id="offline"${offline ? '' : ' hidden'}>There’s a copy on this device, so it works without a connection.</p>${shareTag}
+  ${logoRow()}
+  <p class="fine">The teams and colleges are real. Everything else is made up: the players, the coaches, the trophies and the tuba. It’s got nothing to do with the league, the clubs or the schools.</p><p class="fine" id="offline"${offline ? '' : ' hidden'}>There’s a copy on this device, so it works without a connection.</p>${shareTag}
   </div><div class="go"><div class="wrap"><button class="btn${live && !done ? ' quiet' : ''}" type="submit" form="new" id="begin">${live && !done ? 'Start a new career' : 'Start your career'}</button></div></div></main></div>`;
 }
 const WORDS = [['Practice squad', 'You train all week with the team and watch the game in a tracksuit.'], ['Guaranteed money', 'What you keep if they cut you. The rest of a contract is a nice idea.'],
@@ -2498,6 +2602,33 @@ const WORDS = [['Practice squad', 'You train all week with the team and watch th
   ['Your drive', 'The green field is your whole career. Good seasons move you up it, and the far end zone is the Hall of Fame.']];
 /* on claude.ai this button opens the share menu; anywhere else it sends the link */
 const shareTag = window.claude ? '<claude-share hidden><button class="link" type="button">Share the game</button></claude-share>' : '<button class="link" type="button" data-do="share">Share the game</button>';
+
+/* ---------- your own logo files. They're matched to teams by name, shrunk, and kept on the device ---------- */
+const CLUBS = [...TEAMS.map(t => ({ lg: 'NFL', name: t.city, nick: t.name, abbr: t.abbr })), ...COLLEGES.map(c => ({ lg: 'NCAA', name: c.name, nick: c.nick, abbr: c.abbr }))].map(c => ({ ...c, key: slug(c.name + ' ' + c.nick) }));
+const shelf = (mode, f) => new Promise((ok, no) => {
+  const q = indexedDB.open('fourth-forever-logos', 1); q.onupgradeneeded = () => q.result.createObjectStore('logos'); q.onerror = () => no(q.error);
+  q.onsuccess = () => { const db = q.result, t = db.transaction('logos', mode), r = f(t.objectStore('logos')); t.oncomplete = () => { db.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; };
+});
+async function fetchLogos() { try { const [keys, pics] = await Promise.all([shelf('readonly', s => s.getAllKeys()), shelf('readonly', s => s.getAll())]); keys.forEach((k, i) => { LOGO[k] = pics[i]; }); if (keys.length) render(); } catch { /* no storage here: the plain helmets will do */ } }
+/* a nickname counts for most, then the place, then the letters. Two teams level means that it can't tell, so it asks */
+function whose(file) {
+  const has = slug(file.replace(/\.\w+$/, '').replace(/([a-z])([A-Z])/g, '$1 $2')).replace(/(^|-)a-?m(?=-|$)/, '$1a-and-m').split('-'), all = x => { const w = slug(x).split('-'); return w.every(y => has.includes(y)) ? w.length : 0; }, lg = ['NFL', 'NCAA'].find(l => has.includes(l.toLowerCase()));
+  const l = CLUBS.map(c => { const n = all(c.nick), p = all(c.name), hit = (n && 10 + n) + (p && 5 + p) + (!slug(c.name).split('-').includes(slug(c.abbr)) && all(c.abbr) && 3); return [hit && hit + (c.lg === lg ? 4 : 0) + (c.lg === 'NFL' ? .5 : 0), c]; }).sort((a, b) => b[0] - a[0]);
+  return l[0][0] > l[1][0] ? l[0][1] : null;
+}
+const shrink = file => new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = () => { const i = new Image(); i.onerror = no; i.onload = () => { const c = document.createElement('canvas'), z = 192, a = i.naturalWidth || z, b = i.naturalHeight || z, k = z / Math.max(a, b); c.width = c.height = z; c.getContext('2d').drawImage(i, (z - a * k) / 2, (z - b * k) / 2, a * k, b * k); ok(c.toDataURL('image/png')); }; i.src = r.result; }; r.readAsDataURL(file); });
+async function addLogos(files) {
+  let n = 0, bad = 0; UI.lost = UI.lost || [];
+  for (const f of files) { try { const pic = await shrink(f), c = whose(f.name); if (c) { await giveLogo(c.key, pic); n++; } else UI.lost.push({ name: f.name, pic }); } catch { bad++; } }
+  UI.added = [n ? `Added ${plural(n, 'logo')}.` : '', bad ? `${plural(bad, 'file')} couldn’t be opened.` : '', UI.lost.length ? 'I couldn’t tell whose these are:' : ''].filter(Boolean).join(' '); showLogos();
+}
+async function giveLogo(key, pic) { LOGO[key] = pic; try { await shelf('readwrite', s => s.put(pic, key)); } catch { /* it'll last until the page closes */ } }
+function showLogos() { UI.open.logos = true; const d = qs('[data-row=logos]'); if (d) d.outerHTML = logoRow(); }
+function logoRow() {
+  const n = Object.keys(LOGO).length, lost = UI.lost || [], pickTeam = i => `<select data-lost="${i}" aria-label="Whose logo is ${esc(lost[i].name)}?"><option value="">Pick a team</option>${['NFL', 'NCAA'].map(l => `<optgroup label="${l}">${CLUBS.filter(c => c.lg === l).sort((a, b) => a.key < b.key ? -1 : 1).map(c => `<option value="${c.key}">${esc(c.name)} ${esc(c.nick)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  return row('logos', 'Team logos', n ? `${n} of yours` : 'Plain helmets', `<p>Every team’s got a plain helmet or pennant in its own colours. If you’ve got logo files of your own, add them here and you’ll see those instead. Pick as many as you like at once.</p><p class="note">It goes by the file names, so “green-bay-packers.png” is perfect. They stay on this device.</p>
+  <label class="btn quiet pickfile"><input type="file" id="logos" accept="image/*" multiple>Add logo files</label>${UI.added ? `<p class="added" role="status">${UI.added}</p>` : ''}${lost.map((x, i) => `<div class="lost"><img src="${x.pic}" width="44" height="44" alt=""><span>${esc(x.name)}</span>${pickTeam(i)}</div>`).join('')}${n ? '<button class="link" type="button" data-do="nologos">Go back to plain helmets</button>' : ''}`);
+}
 
 /* ============================================================
    THE TOP OF THE GAME
@@ -2565,7 +2696,7 @@ const list = l => `<dl class="sums">${l.map(([k, v]) => `<div${k === 'Saved' ? '
 const finList = f => list(f.filter(x => Math.abs(x[1]) > .0004).map(([k, v]) => [k, money(v)]));
 function historyHTML() {
   if (!G.hist.length) return '';
-  return `<table><thead><tr><th>Year</th><th>Team</th><th>Record</th><th>You</th><th>Grade</th></tr></thead><tbody>${[...G.hist].reverse().map(h => `<tr><td>${h.yr}</td><td><span class="tm">${h.lvl === 'P' ? helmet(h.t, 24) + TEAMS[h.t].abbr : pennant(h.t, 24)}</span></td><td class="nw">${h.w}–${h.l}</td><td>${h.gp && h.gr ? shortStat(h.st) : h.role}</td><td>${h.gr || '–'}</td></tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr><th>Year</th><th>Team</th><th>Record</th><th>You</th><th>Grade</th></tr></thead><tbody>${[...G.hist].reverse().map(h => `<tr><td>${h.yr}</td><td><span class="tm">${h.lvl === 'P' ? helmet(h.t, 24) + TEAMS[h.t].abbr : pennant(h.t, 24) + COLLEGES[h.t].abbr}</span></td><td class="nw">${h.w}–${h.l}</td><td>${h.gp && h.gr ? shortStat(h.st) : h.role}</td><td>${h.gr || '–'}</td></tr>`).join('')}</tbody></table>`;
 }
 const trophyRow = () => { const t = trophies(); return t.length ? row('trophies', 'Trophies', t.reduce((s, x) => s + x[1], 0), trophyHTML()) : ''; };
 const seasonsRow = () => G.hist.length ? row('seasons', 'Every season', G.hist.length, historyHTML()) : '';
@@ -2606,7 +2737,7 @@ function reportScreen() {
   return `<header class="rep"><div class="wrap"><div class="top">${P0 ? helmet(h.t, 56, 'stick') : pennant(h.t, 60, 'stick')}<div><h1 id="top" tabindex="-1">${name}</h1><p>${h.yr}, ${place}</p></div>${h.gr ? `<span class="stamp"><span class="vh">Your grade: </span>${h.gr}</span>` : ''}</div>
   ${won ? `<div class="champ"><div><p class="rec">Champions</p><p class="end">${h.w}–${h.l}, and then you won the ${TITLE}.</p></div>${trophyArt(176)}</div>${paper()}` : `<p class="rec">${h.w}–${h.l}</p><p class="end">${h.end}</p>`}
   ${ticks(h.lg)}
-  ${P0 && h.po.length ? `<ul class="po">${h.po.map((g, i) => `<li style="--i:${h.lg.length + 3 + i * 9}"><span>${g.r}</span><b>${g.won ? 'Beat' : 'Lost to'} ${TEAMS[g.o].city}</b><b>${g.us}–${g.them}</b></li>`).join('')}</ul>` : ''}</div></header>
+  ${P0 && h.po.length ? `<ul class="po">${h.po.map((g, i) => `<li style="--i:${h.lg.length + 3 + i * 9}"><span>${g.r}</span><b>${g.won ? 'Beat' : 'Lost to'} ${TEAMS[g.o].short}</b><b>${g.us}–${g.them}</b></li>`).join('')}</ul>` : ''}</div></header>
   ${strip(true)}
   <main class="wrap cols"><div class="main">
   ${h.moment ? said('The last play', h.moment.pick, h.moment.r) : ''}
@@ -2614,7 +2745,7 @@ function reportScreen() {
   ${best.length ? `<p class="hon">${medal(medalFor(best[0]))}<span>${best.join(', ')}</span></p>` : ''}
   ${newsHTML()}
   </div><aside class="side">${row('ratings', 'Rating', h.o0 === h.o1 ? h.o1 : `${h.o0} to ${h.o1}`, ratings(h.ch))}
-  ${dv ? row('division', divName(h.t), nth(h.place), `<table><tbody>${dv.map(x => `<tr${x === h.t ? ' class="us"' : ''}><td><span class="tm">${helmet(x, 24)}${TEAMS[x].city}</span></td><td class="nw">${G.S.w[x]}–${G.S.l[x]}</td></tr>`).join('')}</tbody></table>${won ? '' : `<p class="note">${full(h.champ)} won the ${TITLE}.</p>`}`) : ''}
+  ${dv ? row('division', divName(h.t), nth(h.place), `<table><tbody>${dv.map(x => `<tr${x === h.t ? ' class="us"' : ''}><td><span class="tm">${helmet(x, 24)}${TEAMS[x].short}</span></td><td class="nw">${G.S.w[x]}–${G.S.l[x]}</td></tr>`).join('')}</tbody></table>${won ? '' : `<p class="note">The ${full(h.champ)} won the ${TITLE}.</p>`}`) : ''}
   ${row('money', 'Money', `${money(Math.abs(h.net))} ${h.net < 0 ? 'lost' : 'saved'}`, h.fin ? finList(h.fin) : list([['Paid', money(h.pay)], ['Saved', money(h.net)]]))}</aside></main>
   <div class="go"><div class="wrap"><button class="btn" id="go" data-do="next">On to ${P0 ? 'summer ' : ''}${h.yr + 1}</button></div></div>`;
 }
@@ -2637,7 +2768,7 @@ function runClock() {
   const show = () => {
     const s = steps[i], T = order[(s.k - 1) % 32];
     qs('#pk').firstChild.data = s.k; qs('#rd').textContent = 'Round ' + ['one', 'two', 'three', 'four', 'five', 'six', 'seven'][roundOf(s.k) - 1]; if (qs('#room').textContent !== s.t) qs('#room').textContent = s.t;
-    const me = G.pick && s.k === G.pick; qs('#who').textContent = me ? `${full(G.team)} are on the clock` : full(T);
+    const me = G.pick && s.k === G.pick; qs('#who').textContent = me ? `The ${full(G.team)} are on the clock` : full(T);
     qs('#tick').innerHTML = helmet(me ? G.team : T, 92, 'stick');
   };
   show();
@@ -2652,9 +2783,9 @@ function ring() {
   clearInterval(clock);
   if (!qs('#ph')) return;
   if (G.pick) {
-    qs('#pk').firstChild.data = G.pick; qs('#rd').textContent = 'Round ' + ['one', 'two', 'three', 'four', 'five', 'six', 'seven'][roundOf(G.pick) - 1]; qs('#who').textContent = `${full(G.team)} are on the clock`;
+    qs('#pk').firstChild.data = G.pick; qs('#rd').textContent = 'Round ' + ['one', 'two', 'three', 'four', 'five', 'six', 'seven'][roundOf(G.pick) - 1]; qs('#who').textContent = `The ${full(G.team)} are on the clock`;
     qs('#room').textContent = 'Everyone’s stopped talking.';
-    qs('#ph').innerHTML = `<div class="phone ring">${helmet(G.team, 44)}<p>${TEAMS[G.team].city}<small>You don’t know the number. You know the number.</small></p><button class="btn" data-do="answer">Answer</button></div>`;
+    qs('#ph').innerHTML = `<div class="phone ring">${helmet(G.team, 44)}<p>${TEAMS[G.team].name}<small>You don’t know the number. You know the number.</small></p><button class="btn" data-do="answer">Answer</button></div>`;
   } else {
     qs('#pk').firstChild.data = 257; qs('#rd').textContent = 'Round seven'; qs('#who').textContent = 'That was the last one';
     qs('#room').textContent = 'They’ve run out of picks. A man’s folding up the stage. Your mum says it’s only a list.';
@@ -2665,7 +2796,7 @@ function ring() {
 function pickedScreen() {
   const T = TEAMS[G.team], pr = G.fl.proj, k = G.pick, d = k - pr;
   const line = d > 30 ? `The scouts had you going around pick ${pr}. Your uncle’s writing to them.` : d < -25 ? `Nobody had you going this early. Your uncle says he did.` : `That’s about where they said. Your uncle’s taking the credit.`;
-  return `<main class="picked"><div class="wrap sh">${jersey(T.c1 === '#1C1C1E' ? '#2a2a2e' : shade(T.c1, .12), T.c2, G.p.num, lastName(G.p.name), 220, SKINS[G.p.skin ?? 3])}<h1 id="top" tabindex="-1">With the ${nth(k)} pick, the ${full(G.team)} take ${esc(G.p.name)}</h1><p>${conText(G.con)}. ${line}</p></div><div class="wrap"><button class="btn" data-do="next">Fly to ${T.city}</button></div></main>`;
+  return `<main class="picked"><div class="wrap sh">${jersey(T.c1 === '#1C1C1E' ? '#2a2a2e' : shade(T.c1, .12), T.c2, G.p.num, lastName(G.p.name), 220, SKINS[G.p.skin ?? 3])}<h1 id="top" tabindex="-1">With the ${nth(k)} pick, the ${full(G.team)} take ${esc(G.p.name)}</h1><p>${conText(G.con)}. ${line}</p></div><div class="wrap"><button class="btn" data-do="next">Fly to ${T.at}</button></div></main>`;
 }
 
 /* ============================================================
@@ -2697,7 +2828,7 @@ function cardWords() {
 async function drawCard() {
   const cv = qs('#card'); if (!cv) return; const x = cv.getContext('2d'), W = 840, H = 1200, ps = proSeasons(), T = TEAMS[mainTeam()] || side(), c2 = second(T.c1, T.c2), o1 = on(T.c1);
   try { await Promise.all([document.fonts.load('90px "Alumni Sans Collegiate One"'), document.fonts.load('900 30px "Libre Franklin"'), document.fonts.load('600 30px "Libre Franklin"')]); } catch { /* use the fallbacks */ }
-  const img = svg => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); });
+  const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }), img = svg => load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
   const NUM = '"Alumni Sans Collegiate One",Impact,sans-serif', TXT = '"Libre Franklin",Arial,sans-serif';
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
   const art = await img(tunnel(T.c1, T.c2, '', '', SKINS[G.p.skin ?? 3]).replace('class="tunnel"', 'width="800" height="880"'));
@@ -2710,7 +2841,7 @@ async function drawCard() {
   x.textAlign = 'left'; x.fillStyle = o1; let fs = 88; do { x.font = `${fs}px ${NUM}`; fs -= 3; } while (x.measureText(G.p.name).width > 590 && fs > 30); x.fillText(G.p.name, 50, 806);
   x.font = `800 23px ${TXT}`; x.fillText(`${P().name}, ${ps.length ? ps[0].yr : G.yr}–${ps.length ? ps[ps.length - 1].yr : G.yr}`, 50, 836);
   const teams = [...new Set(ps.map(h => h.t))].slice(0, 4); let hx = 796 - teams.length * 60;
-  if (teams.length <= 3) for (const t of teams) { const im = await img(helmet(t, 132)); if (im) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + 24, 788, 31, 0, 7); x.fill(); x.restore(); x.drawImage(im, hx, 767, 48, 42); } hx += 62; }
+  if (teams.length <= 3) for (const t of teams) { const pic = LOGO[slug(full(t))], im = await (pic ? load(pic) : img(helmet(t, 132))); if (im) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + 24, 788, 31, 0, 7); x.fill(); x.restore(); pic ? x.drawImage(im, hx + 3, 767, 42, 42) : x.drawImage(im, hx, 767, 48, 42); } hx += 62; }
   const st = headline(G.tot); st.forEach((s, i) => { const cx = 26 + 788 / 4 * (i + .5); x.textAlign = 'center'; x.fillStyle = INK; let f = 50; do { x.font = `800 ${f}px ${TXT}`; f -= 2; } while (x.measureText(s[0]).width > 172); x.fillText(s[0], cx, 926); x.font = `700 18px ${TXT}`; x.fillStyle = '#59626b'; x.fillText(s[1], cx, 954); });
   x.fillStyle = '#d9dee2'; x.fillRect(50, 976, 740, 2);
   x.textAlign = 'left'; x.fillStyle = INK; x.font = `800 24px ${TXT}`; const tr = trophies().slice(0, 4).map(([a, n]) => (n > 1 ? `${n} × ` : '') + a); if (!tr.length) tr.push(`${plural(ps.length, 'season')}, ${money(G.earn)} earned`);
@@ -2762,8 +2893,8 @@ function look(i) {
 /* and don't let the button sit on top of the choice */
 function clear() { const o = qs('.opt[aria-pressed=true]'), g = qs('.go'); if (!o || !g) return; const d = o.getBoundingClientRect().bottom + 12 - g.getBoundingClientRect().top; if (d > 0) scrollBy({ top: d, behavior: calm() ? 'auto' : 'smooth' }); }
 function keep() { if (G) store.set(SAVE, G); }
-/* careers saved before a story was taken out of the game should still open */
-function mend(s) { s.cards = (s.cards || []).filter(c => c.k !== 'ev' || CARD[c.id]); s.due = (s.due || []).filter(d => CARD[d[0]]); return s; }
+/* careers saved before the teams were real, or before a story was taken out of the game, should still open. The first kind get a copy kept, just in case */
+function mend(s) { if (!(s.v > 1)) { store.set(SAVE + '-before', s); renamed(s); } s.cards = (s.cards || []).filter(c => c.k !== 'ev' || CARD[c.id]); s.due = (s.due || []).filter(d => CARD[d[0]]); return s; }
 function remember() {
   if (G.fl.kept) return; G.fl.kept = 1;
   const l = store.get(PAST) || []; l.unshift({ name: G.p.name, pos: G.p.pos, yrs: proSeasons().length, leg: Math.round(G.leg * 10) / 10, in: G.hall.in, rings: G.rings }); store.set(PAST, l.slice(0, 20));
@@ -2787,6 +2918,7 @@ const DO = {
   reopen(b) { UI.at = +b.dataset.c; render(); look(UI.at); },
   answer() { UI.told = true; render(true); },
   skip() { ring(); },
+  async nologos() { for (const k in LOGO) delete LOGO[k]; UI.lost = []; UI.added = ''; try { await shelf('readwrite', s => s.clear()); } catch { /* nothing kept */ } showLogos(); },
   ask(b) { UI.ask = b.dataset.v || null; qs('.agent').outerHTML = agentHTML(); const f = qs('.agent button'); if (f) f.focus(); },
   quit() { go(() => { G.fl.quit = 'chose'; retire('chose'); }); },
   trade() { go(() => { const r = askTrade(); if (r) G.news.push({ t: 'You asked for a trade', c: '', r }); }); },
@@ -2813,6 +2945,8 @@ app.addEventListener('input', e => {
 });
 app.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'logos' && t.files.length) { UI.added = 'Having a look…'; addLogos([...t.files]); showLogos(); return; }
+  if (t.dataset.lost != null && t.value) { const [x] = UI.lost.splice(+t.dataset.lost, 1); giveLogo(t.value, x.pic); UI.added = UI.lost.length ? 'Got it. Whose are these?' : 'Got it.'; showLogos(); return; }
   if (t.name === 'pos') { UI.f.pos = t.value; qs('#blurb').textContent = POS[t.value].blurb; }
   if (t.name === 'skin') { UI.f.skin = +t.value; qs('#hero').innerHTML = heroArt(); }
   if (t.name === 'plan') { G.plan = +t.value; keep(); qs('#planwords').textContent = PLAN.find(p => p[0] === G.plan)[2]; }
@@ -2829,6 +2963,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ G, UI: { screen: UI.screen, f: UI.f, told: UI.told } }));
 const boot = d => { if (d && d.G && d.G.p) { G = mend(d.G); Object.assign(UI, d.UI || {}); } render(); };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+fetchLogos();
 }
 </script>
 </body>

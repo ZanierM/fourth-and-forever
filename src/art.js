@@ -9,48 +9,20 @@ const INK = '#15181c';
 const on = h => contrast(h, '#ffffff') >= 3.9 ? '#ffffff' : INK;
 /* the second colour if it reads on the first, otherwise black or white */
 const second = (c1, c2) => contrast(c1, c2) >= 3 ? c2 : on(c1);
+/* the same for the small letters on a badge, which need more of a difference */
+const reads = (c1, c2) => contrast(c1, c2) >= 4 ? c2 : on(c1);
 function shade(h, k) { const f = i => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k).toString(16).padStart(2, '0'); }; return '#' + f(1) + f(3) + f(5); }
 
-/* ---------- helmet badges: 24 x 24, c = mark, b = helmet showing through ---------- */
-const ICON = {
-  girder: (c, b) => `<path d="M3 4h18v4.500h-6.300v7H21V20H3v-4.500h6.300v-7H3z" fill="${c}"/><g fill="${b}"><circle cx="5.500" cy="6.200" r=".9"/><circle cx="18.500" cy="6.200" r=".9"/><circle cx="5.500" cy="17.800" r=".9"/><circle cx="18.500" cy="17.800" r=".9"/></g>`,
-  lamp: (c, b) => `<path d="M8.500 6a3.500 3.500 0 0 1 7 0" fill="none" stroke="${c}" stroke-width="1.600"/><path d="M7.500 6h9l2 3.500h-13zM7 10.500h10L15.800 20H8.200zM7 21h10v1.500H7z" fill="${c}"/><path d="M12 11.500c1.800 2 2.600 3.200 2.600 4.600a2.600 2.600 0 0 1-5.200 0c0-1.400.8-2.600 2.600-4.600z" fill="${b}"/>`,
-  plow: c => `<path d="M12 3L23 17.500l-4.300 2.800L12 11.500l-6.700 8.800L1 17.500z" fill="${c}"/><path d="M12 15l3.200 4.500H8.800z" fill="${c}"/>`,
-  canoe: c => `<path d="M1.500 10.500c5 2 16 2 21 0-.8 5.700-4 8-10.500 8S2.300 16.200 1.500 10.500z" fill="${c}"/><path d="M7.500 21L15 5" stroke="${c}" stroke-width="1.700"/><ellipse cx="16.300" cy="3.600" rx="1.900" ry="3.300" transform="rotate(25 16.300 3.600)" fill="${c}"/>`,
-  flame: (c, b) => `<path d="M12.500 1.500c.7 4.200 6.500 6.500 6.500 13a7 7 0 0 1-14 .2c0-3.700 2.500-4.900 2.500-8.200 1.900.9 2.900 2.400 3 4.300 1.600-2.300 2.300-5.400 2-9.300z" fill="${c}"/><path d="M12 13c2 1.800 2.900 3.200 2.900 4.900a2.900 2.900 0 0 1-5.800 0c0-1.700 1.200-2.700 2.900-4.900z" fill="${b}"/>`,
-  anvil: c => `<path d="M2 5.500h14.500c.3 1.800 2 2.700 5.500 2.700-1 3.400-3.800 4.600-7.400 4.600l1 3.200h2.900v3.500h-13V16h2.900l1-3.200C5.500 12.500 2.700 9.700 2 5.500z" fill="${c}"/>`,
-  boat: (c, b) => `<path d="M1 15.500h15v4.500H4zM3.500 11.500H14V15H3.500zM5 8h7v3H5zM5.500 1.500h2v6h-2zM9.500 1.500h2v6h-2z" fill="${c}"/><circle cx="18" cy="15" r="5.300" fill="${c}"/><path d="M18 11v8M14 15h8M15.200 12.200l5.600 5.600M20.800 12.200l-5.600 5.600" stroke="${b}" stroke-width="1.100"/>`,
-  bird: c => `<path d="M12 7.500C9 3.200 5 2.300.5 3.800c3 .8 4.300 2.700 5.300 5 1.200 2.800 2.700 4 4.400 4.300L8 20.500l4-2.900 4 2.900-2.200-7.400c1.700-.3 3.200-1.500 4.400-4.300 1-2.300 2.300-4.200 5.300-5C19 2.300 15 3.200 12 7.500z" fill="${c}"/>`,
-  moon: c => `<path d="M14 2.500a9.700 9.700 0 1 0 7.300 14.800A9 9 0 0 1 14 2.500z" fill="${c}"/><path d="M18.500 4l.9 2.300 2.400.2-1.900 1.500.6 2.400-2-1.300-2.100 1.300.6-2.400L15.100 6.500l2.500-.2z" fill="${c}"/>`,
-  horseshoe: (c, b) => `<path d="M4 2.500h4.800v10a3.200 3.200 0 0 0 6.400 0v-10H20v10.300a8 8 0 0 1-16 0z" fill="${c}"/><g fill="${b}"><circle cx="6.400" cy="6" r=".9"/><circle cx="6.400" cy="10.500" r=".9"/><circle cx="17.600" cy="6" r=".9"/><circle cx="17.600" cy="10.500" r=".9"/><circle cx="8.300" cy="15.800" r=".9"/><circle cx="15.700" cy="15.800" r=".9"/></g>`,
-  banjo: (c, b) => `<path d="M10.500 11.800l7.700-8.200 2.200 2-7.700 8.300z" fill="${c}"/><path d="M17.300 2.200l2.300-1.700 4 3.700-1.900 2.200z" fill="${c}"/><circle cx="11.300" cy="12.500" r="4.200" fill="${c}"/><circle cx="7.300" cy="16.700" r="5.900" fill="${c}"/><circle cx="9.200" cy="14.700" r="2" fill="${b}"/><path d="M4.500 17.500l2.900 2.900" stroke="${b}" stroke-width="1.600"/>`,
-  heron: c => `<path d="M13.500 2.500c-3.300 0-4.700 2.200-3.700 5.200.8 2.400.7 3.700-1.300 4.700-3 1.500-5.200 3-6.500 6 6 .8 10.900-.2 12.800-3.700 1.200-2.200.5-4.400-.7-6.500-.8-1.400-.3-2.300.8-2.300l7.600-1.400c-3-.7-5.500-2-9-2z" fill="${c}"/><path d="M10 17.500V23M13 16.500V23" stroke="${c}" stroke-width="1.300"/>`,
-  sunset: c => `<path d="M2.500 13.500a9.500 9.500 0 0 1 19 0z" fill="${c}"/><path d="M4 15.300h16v2H4zM6.500 18.700h11v1.700h-11zM9 21.700h6v1.300H9z" fill="${c}"/>`,
-  paw: c => `<path d="M6 13.500c0-3 2.500-4.500 6-4.500s6 1.500 6 4.500c0 4-1.500 9-6 9s-6-5-6-9z" fill="${c}"/><g fill="${c}"><ellipse cx="4.200" cy="7.700" rx="1.700" ry="2.500"/><ellipse cx="8.300" cy="4.600" rx="1.800" ry="2.700"/><ellipse cx="13" cy="4" rx="1.800" ry="2.700"/><ellipse cx="17.300" cy="5.300" rx="1.700" ry="2.500"/><ellipse cx="20.600" cy="8.600" rx="1.500" ry="2.200"/></g>`,
-  grill: c => `<path d="M2 11h20a10 8.500 0 0 1-20 0z" fill="${c}"/><path d="M7 18l-2.500 5M17 18l2.500 5M7.500 8.500c-1.500-2 1.500-3 0-5.500M12 8.500c-1.500-2 1.500-3 0-5.500M16.500 8.500c-1.500-2 1.500-3 0-5.500" fill="none" stroke="${c}" stroke-width="1.800" stroke-linecap="round"/>`,
-  ring: (c, b) => `<circle cx="12" cy="12" r="10" fill="${c}"/><circle cx="12" cy="12" r="4.300" fill="${b}"/><path d="M12 2v5.700M12 16.300V22M2 12h5.700M16.300 12H22" stroke="${b}" stroke-width="3.600"/>`,
-  kite: (c, b) => `<path d="M13.500 1.500L21 9l-9.500 8.500L6 7z" fill="${c}"/><path d="M13.500 1.500l-2 16M6 7l15 2" stroke="${b}" stroke-width="1.100"/><path d="M11.500 17.500c-3 .5-1 3-3.500 3.500S5 19 2.500 21.500" fill="none" stroke="${c}" stroke-width="1.700"/>`,
-  podium: c => `<path d="M4 9.500h16l-1.600 4h-1.400V22H7v-8.500H5.600z" fill="${c}"/><path d="M12 9.500L8.500 4.500M12 9.500l3.500-5" stroke="${c}" stroke-width="1.500"/><circle cx="8.200" cy="3.700" r="1.900" fill="${c}"/><circle cx="15.800" cy="3.700" r="1.900" fill="${c}"/>`,
-  lasso: c => `<ellipse cx="12" cy="7.500" rx="9.500" ry="5" fill="none" stroke="${c}" stroke-width="2.500"/><path d="M17.500 11.500c2.500 4-3 4-6 5.300s-2 4.700 2 5" fill="none" stroke="${c}" stroke-width="2.500" stroke-linecap="round"/>`,
-  umbrella: c => `<path d="M1.500 12.500C1.500 6.500 6 3 12 3s10.500 3.500 10.500 9.500c-1.800-1.600-3.600-1.600-5.200 0-1.700-1.600-3.500-1.600-5.300 0-1.800-1.600-3.600-1.600-5.300 0-1.600-1.600-3.400-1.600-5.200 0z" fill="${c}"/><path d="M12 1.500v18a2.200 2.200 0 0 0 4.400 0" fill="none" stroke="${c}" stroke-width="1.700" stroke-linecap="round"/>`,
-  wind: c => `<path d="M2 8h12.500a3 3 0 1 0-3-3M2 12.500h17a3 3 0 1 1-3 3M2 17h8.500a2.700 2.700 0 1 1-2.700 2.700" fill="none" stroke="${c}" stroke-width="2.500" stroke-linecap="round"/>`,
-  gear: (c, b) => `<g fill="${c}"><circle cx="12" cy="12" r="7.500"/>${[0, 45, 90, 135].map(a => `<rect x="10" y="1.500" width="4" height="21" rx=".6" transform="rotate(${a} 12 12)"/>`).join('')}</g><circle cx="12" cy="12" r="3.300" fill="${b}"/>`,
-  cheese: (c, b) => `<path d="M1.500 13.500L14 4.500c5 0 8.500 3.500 8.500 9zM1.500 15h21v5.500h-21z" fill="${c}"/><g fill="${b}"><circle cx="13.500" cy="10" r="1.700"/><circle cx="18" cy="11.500" r="1.100"/><circle cx="7" cy="17.800" r="1.500"/><circle cx="15.500" cy="17.500" r="1.200"/></g>`,
-  mosquito: c => `<path d="M12 9L2 22" stroke="${c}" stroke-width="1.300"/><ellipse cx="14.500" cy="13" rx="2.300" ry="6.500" transform="rotate(-28 14.500 13)" fill="${c}"/><circle cx="11.500" cy="7.500" r="2.200" fill="${c}"/><path d="M13 9C16 3 20 1.500 23 3c-1 4-4.500 6.500-9 7.500zM12.500 10C8 6 4 6 1.500 8.500 4 11.500 8 12 12.500 11.500z" fill="${c}" opacity=".85"/><path d="M15 12l6 1.500M16 15l5 3.500M14 16l-3.500 6" stroke="${c}" stroke-width="1.100"/>`,
-  cone: (c, b) => `<path d="M10 2h4l5 16.500H5zM2.500 18.500h19V22h-19z" fill="${c}"/><path d="M8.600 7.500h6.800l1 3.400H7.600zM6.700 13.500h10.600l.8 2.500H5.900z" fill="${b}"/>`,
-  trombone: c => `<path d="M8 8.500h10.500a3.200 3.200 0 0 1 0 6.400H4" fill="none" stroke="${c}" stroke-width="2"/><path d="M8.500 10.500L1 4v9z" fill="${c}"/><path d="M13 7v9.500" stroke="${c}" stroke-width="2"/><path d="M4 13.200v3.400" stroke="${c}" stroke-width="2.200" stroke-linecap="round"/>`,
-  sun: c => `<circle cx="12" cy="12" r="5.300" fill="${c}"/><g stroke="${c}" stroke-width="2.600" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 4V2" transform="rotate(${a} 12 12)"/>`).join('')}</g>`,
-  ledger: (c, b) => `<path d="M4 2h13l3.500 3.500V22H4z" fill="${c}"/><path d="M7 7.500h7M7 11h4" stroke="${b}" stroke-width="1.600"/><path d="M8 16l2.700 2.700 6-7" fill="none" stroke="${b}" stroke-width="2.300"/>`,
-  star: c => `<path d="M14.500 2l2.300 5.600 6 .5-4.600 3.900 1.500 5.900-5.200-3.200-5.100 3.200 1.400-5.900-4.600-3.900 6-.5z" fill="${c}"/><path d="M1 13h5M2.500 17h5M5 21h6" stroke="${c}" stroke-width="1.900" stroke-linecap="round"/>`,
-  loaf: (c, b) => `<path d="M1.500 14c0-5.500 4.500-9 10.500-9s10.500 3.500 10.500 9c0 3.300-2 5-5 5h-11c-3 0-5-1.700-5-5z" fill="${c}"/><path d="M7 8.500c1.500 1 2 2.700 1.800 5M11.500 7.500c1.500 1.200 2 3 1.800 5.500M16 8c1.400 1.200 1.900 2.800 1.700 5" fill="none" stroke="${b}" stroke-width="1.600" stroke-linecap="round"/>`,
-  ferry: c => `<path d="M2 13.500h20l-3 5H5zM5 8.500h14v4H5zM9 4h6v3.500H9z" fill="${c}"/><path d="M1.500 21c2-1.500 3.500-1.500 5.300 0 1.700 1.400 3.400 1.400 5.200 0 1.800-1.400 3.500-1.400 5.200 0 1.800 1.500 3.300 1.500 5.300 0" fill="none" stroke="${c}" stroke-width="1.500"/>`,
-  cactus: c => `<path d="M9.700 4.500a2.300 2.300 0 0 1 4.600 0v9.700h2.200V9a1.900 1.900 0 0 1 3.800 0v5.200a3.800 3.800 0 0 1-3.800 3.800h-2.200v4.500H9.700v-6.700H7.500A3.800 3.800 0 0 1 3.700 12V7.500a1.900 1.900 0 0 1 3.800 0V12h2.200z" fill="${c}"/>`,
-};
+/* ---------- badges: a plain helmet or pennant in the team's colours, with its letters on. They aren't the teams' logos.
+   If you've added a picture of your own for a team, that goes here instead (see ui.js) ---------- */
+const LOGO = {};
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const own = (name, size, cls) => LOGO[slug(name)] ? `<svg class="${cls.replace('flip', '')}" width="${size}" height="${Math.round(size * .875)}" viewBox="0 0 64 56" role="img" aria-label="${name}"><rect x="4" width="56" height="56" rx="12" fill="#fff"/><image href="${LOGO[slug(name)]}" x="8" y="4" width="48" height="48"/></svg>` : '';
 
 /* a helmet, facing right */
 function helmet(t, size = 40, cls = '') {
-  const T = TEAMS[t], c = T.c1, m = second(T.c1, T.c2), bar = contrast(T.c2, '#ffffff') < 1.35 ? '#8b939b' : T.c2, dk = shade(c, -.32);
-  const lined = cls.includes('stick');
+  const T = TEAMS[t], c = T.c1, m = reads(T.c1, T.c2), bar = contrast(T.c2, '#ffffff') < 1.35 ? '#8b939b' : T.c2, dk = shade(c, -.32);
+  const lined = cls.includes('stick'), mine = own(full(t), size, 'helm ' + cls); if (mine) return mine;
   return `<svg class="helm ${cls}" width="${size}" height="${Math.round(size * (lined ? .86 : .875))}" viewBox="${lined ? '1 -1.500 66 57' : '0 0 64 56'}" role="img" aria-label="${full(t)}">
   ${lined ? `<path d="M7 32C5.500 14.500 19 3 35 3c15.500 0 25 10.500 25 23.500V31l1.500 5.700c.5 5-.6 9.300-3.500 13.300H18C10 49.500 7.700 41 7 32z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>` : ''}
   <path d="M7 32C5.500 14.500 19 3 35 3c15.500 0 25 10.500 25 23.500V31l-13.500 1c-3 .2-4.200 2-3.600 4.600l1.700 7.200c.8 3.500-1.200 5.700-4.600 5.700H18C10 49.500 7.700 41 7 32z" fill="${c}"/>
@@ -58,15 +30,15 @@ function helmet(t, size = 40, cls = '') {
   <path d="M20 8.500C28 3.500 43 3 52 11" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.600" stroke-linecap="round"/>
   <path d="M45 35.500l16.500 1.200c.5 5-.6 9.300-3.500 13.300H46M61.500 43H45.500" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/>
   <path d="M45 35.500l16.500 1.200c.5 5-.6 9.300-3.500 13.300H46M61.500 43H45.500" fill="none" stroke="${bar}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="translate(14.500 11.500) scale(1.080)">${ICON[T.icon](m, c)}</g></svg>`;
+  ${size < 30 ? '' : `<text x="28" y="30"${cls.includes('flip') ? ' transform="matrix(-1 0 0 1 56 0)"' : ''} text-anchor="middle" font-family="Alumni Sans Collegiate One, Impact, sans-serif" font-size="21" fill="${m}">${T.abbr}</text>`}</svg>`;
 }
 /* a felt pennant for colleges */
 function pennant(id, size = 44, cls = '') {
-  const C = COLLEGES[id], m = second(C.c1, C.c2), ini = C.name.replace(/[^A-Za-z ]/g, '').split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
+  const C = COLLEGES[id], m = reads(C.c1, C.c2), ini = C.abbr, big = ini.length < 3, f = [25, 25, 25, 21, 17][ini.length], mine = own(`${C.name} ${C.nick}`, size, 'penn ' + cls); if (mine) return mine;
   return `<svg class="penn ${cls}" width="${size}" height="${Math.round(size * .68)}" viewBox="0 0 66 45" role="img" aria-label="${C.name}">
   ${cls.includes('stick') ? '<path d="M5 3l58 17.500c1.600.5 1.600 2.500 0 3L5 42z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' : ''}
   <path d="M5 3l58 17.500c1.600.5 1.600 2.500 0 3L5 42z" fill="${C.c1}"/><path d="M5 3v39l3.500-1.100V4.100z" fill="${C.c2}"/><path d="M5 42l58-18.500c.8-.2 1.200-.8 1.200-1.500L5 38z" fill="${shade(C.c1, -.28)}"/>
-  <text x="${ini.length > 2 ? 12 : 13}" y="${ini.length > 2 ? 29 : 31}" font-family="Alumni Sans Collegiate One, Impact, sans-serif" font-size="${ini.length > 2 ? 21 : 25}" fill="${m}">${ini}</text></svg>`;
+  <text x="${big ? 13 : 12}" y="${ini.length > 3 ? 27.500 : big ? 31 : 29}" font-family="Alumni Sans Collegiate One, Impact, sans-serif" font-size="${f}" fill="${m}">${ini}</text></svg>`;
 }
 const badge = (b, size) => !b ? '' : b[0] === 'team' ? helmet(b[1], size) : pennant(b[1], size + 4);
 
