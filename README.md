@@ -8,7 +8,9 @@ Pick one of six positions, choose a college, sit through draft night, then play 
 
 The teams and colleges are real, as they stood for 2026: all 32 in the NFL and 135 colleges. The players, coaches, bowls and trophies are made up. None of it is connected to, or approved by, any league, club or school.
 
-The badges are plain helmets and pennants in each team's colours, not the teams' logos. If you've got logo files of your own, you can add them under "Team logos" on the title screen. They're matched by file name and kept on your device, not in here.
+All 32 NFL and 135 college team logos are included offline. Under "Team logos" on the title screen you can override individual logos with your own files. They stay on your device. Restoring the built-in logos clears those overrides.
+
+Team artwork belongs to the respective clubs and schools. Images are sourced from ESPN’s team directory, with individual source URLs in `src/art.js`.
 
 ## Playing without a connection
 

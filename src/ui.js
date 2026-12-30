@@ -74,7 +74,7 @@ const shelf = (mode, f) => new Promise((ok, no) => {
   const q = indexedDB.open('fourth-forever-logos', 1); q.onupgradeneeded = () => q.result.createObjectStore('logos'); q.onerror = () => no(q.error);
   q.onsuccess = () => { const db = q.result, t = db.transaction('logos', mode), r = f(t.objectStore('logos')); t.oncomplete = () => { db.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; };
 });
-async function fetchLogos() { try { const [keys, pics] = await Promise.all([shelf('readonly', s => s.getAllKeys()), shelf('readonly', s => s.getAll())]); keys.forEach((k, i) => { LOGO[k] = pics[i]; }); if (keys.length) render(); } catch { /* no storage here: the plain helmets will do */ } }
+async function fetchLogos() { try { const [keys, pics] = await Promise.all([shelf('readonly', s => s.getAllKeys()), shelf('readonly', s => s.getAll())]); keys.forEach((k, i) => { LOGO[k] = pics[i]; }); if (keys.length) render(); } catch { /* no storage here: the built-in logos will do */ } }
 /* a nickname counts for most, then the place, then the letters. Two teams level means that it can't tell, so it asks */
 function whose(file) {
   const has = slug(file.replace(/\.\w+$/, '').replace(/([a-z])([A-Z])/g, '$1 $2')).replace(/(^|-)a-?m(?=-|$)/, '$1a-and-m').split('-'), all = x => { const w = slug(x).split('-'); return w.every(y => has.includes(y)) ? w.length : 0; }, lg = ['NFL', 'NCAA'].find(l => has.includes(l.toLowerCase()));
@@ -91,8 +91,8 @@ async function giveLogo(key, pic) { LOGO[key] = pic; try { await shelf('readwrit
 function showLogos() { UI.open.logos = true; const d = qs('[data-row=logos]'); if (d) d.outerHTML = logoRow(); }
 function logoRow() {
   const n = Object.keys(LOGO).length, lost = UI.lost || [], pickTeam = i => `<select data-lost="${i}" aria-label="Whose logo is ${esc(lost[i].name)}?"><option value="">Pick a team</option>${['NFL', 'NCAA'].map(l => `<optgroup label="${l}">${CLUBS.filter(c => c.lg === l).sort((a, b) => a.key < b.key ? -1 : 1).map(c => `<option value="${c.key}">${esc(c.name)} ${esc(c.nick)}</option>`).join('')}</optgroup>`).join('')}</select>`;
-  return row('logos', 'Team logos', n ? `${n} of yours` : 'Plain helmets', `<p>Every team’s got a plain helmet or pennant in its own colours. If you’ve got logo files of your own, add them here and you’ll see those instead. Pick as many as you like at once.</p><p class="note">It goes by the file names, so “green-bay-packers.png” is perfect. They stay on this device.</p>
-  <label class="btn quiet pickfile"><input type="file" id="logos" accept="image/*" multiple>Add logo files</label>${UI.added ? `<p class="added" role="status">${UI.added}</p>` : ''}${lost.map((x, i) => `<div class="lost"><img src="${x.pic}" width="44" height="44" alt=""><span>${esc(x.name)}</span>${pickTeam(i)}</div>`).join('')}${n ? '<button class="link" type="button" data-do="nologos">Go back to plain helmets</button>' : ''}`);
+  return row('logos', 'Team logos', n ? `${n} of yours` : 'Built in', `<p>Every team’s logo is included, even offline. If you’ve got logo files of your own, add them here and you’ll see those instead. Pick as many as you like at once.</p><p class="note">It goes by the file names, so “green-bay-packers.png” is perfect. They stay on this device.</p>
+  <label class="btn quiet pickfile"><input type="file" id="logos" accept="image/*" multiple>Add logo files</label>${UI.added ? `<p class="added" role="status">${UI.added}</p>` : ''}${lost.map((x, i) => `<div class="lost"><img src="${x.pic}" width="44" height="44" alt=""><span>${esc(x.name)}</span>${pickTeam(i)}</div>`).join('')}${n ? '<button class="link" type="button" data-do="nologos">Restore built-in logos</button>' : ''}`);
 }
 
 /* ============================================================
@@ -306,7 +306,7 @@ async function drawCard() {
   x.textAlign = 'left'; x.fillStyle = o1; let fs = 88; do { x.font = `${fs}px ${NUM}`; fs -= 3; } while (x.measureText(G.p.name).width > 590 && fs > 30); x.fillText(G.p.name, 50, 806);
   x.font = `800 23px ${TXT}`; x.fillText(`${P().name}, ${ps.length ? ps[0].yr : G.yr}–${ps.length ? ps[ps.length - 1].yr : G.yr}`, 50, 836);
   const teams = [...new Set(ps.map(h => h.t))].slice(0, 4); let hx = 796 - teams.length * 60;
-  if (teams.length <= 3) for (const t of teams) { const pic = LOGO[slug(full(t))], im = await (pic ? load(pic) : img(helmet(t, 132))); if (im) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + 24, 788, 31, 0, 7); x.fill(); x.restore(); pic ? x.drawImage(im, hx + 3, 767, 42, 42) : x.drawImage(im, hx, 767, 48, 42); } hx += 62; }
+  if (teams.length <= 3) for (const t of teams) { const pic = teamLogo(full(t)), im = await (pic ? load(pic) : img(helmet(t, 132))); if (im) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + 24, 788, 31, 0, 7); x.fill(); x.restore(); pic ? x.drawImage(im, hx + 3, 767, 42, 42) : x.drawImage(im, hx, 767, 48, 42); } hx += 62; }
   const st = headline(G.tot); st.forEach((s, i) => { const cx = 26 + 788 / 4 * (i + .5); x.textAlign = 'center'; x.fillStyle = INK; let f = 50; do { x.font = `800 ${f}px ${TXT}`; f -= 2; } while (x.measureText(s[0]).width > 172); x.fillText(s[0], cx, 926); x.font = `700 18px ${TXT}`; x.fillStyle = '#59626b'; x.fillText(s[1], cx, 954); });
   x.fillStyle = '#d9dee2'; x.fillRect(50, 976, 740, 2);
   x.textAlign = 'left'; x.fillStyle = INK; x.font = `800 24px ${TXT}`; const tr = trophies().slice(0, 4).map(([a, n]) => (n > 1 ? `${n} × ` : '') + a); if (!tr.length) tr.push(`${plural(ps.length, 'season')}, ${money(G.earn)} earned`);
